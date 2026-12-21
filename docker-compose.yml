@@ -1,0 +1,20 @@
+services:
+  aegis:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Change these before any shared deployment.
+      AEGIS_SIGNING_SECRET: ${AEGIS_SIGNING_SECRET:-change-me-to-a-long-random-string}
+      AEGIS_POLICY_MODE: ${AEGIS_POLICY_MODE:-redact}
+      # AEGIS_VAULT_KEY: ${AEGIS_VAULT_KEY:-}
+      # AEGIS_API_KEY: ${AEGIS_API_KEY:-}
+      # Free local models: run Ollama on the host, then uncomment:
+      # OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # OLLAMA_MODELS: llama3.1,mistral
+    volumes:
+      - aegis-data:/app
+    restart: unless-stopped
+
+volumes:
+  aegis-data:
