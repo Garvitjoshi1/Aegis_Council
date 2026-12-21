@@ -8,6 +8,8 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import __version__
 from .config import get_settings
@@ -22,13 +24,62 @@ settings = get_settings()
 pipeline = AegisPipeline(settings)
 STATIC = Path(__file__).parent / "static"
 
+# Swagger/ReDoc are disabled: they load scripts from a CDN, which the strict
+# same-origin Content-Security-Policy below (correctly) blocks. The API is
+# documented on the landing page and in the README instead.
 app = FastAPI(
     title="Aegis Council",
     version=__version__,
+    docs_url=None,
+    redoc_url=None,
     description="Free, open-source LLM sensitive-data leakage prevention: "
                 "deterministic redaction, multi-model consensus, rule-based governance, "
                 "tamper-evident audit.",
 )
+
+# --- Security hardening -------------------------------------------------
+# Same-origin only: no CORS middleware is installed, so cross-origin browser
+# calls are denied by default. The CSP forbids inline script/style, which is
+# why the UI ships as /static/app.js + /static/app.css.
+CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+    "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+    "form-action 'self'"
+)
+MAX_BODY_BYTES = 256 * 1024  # prompts are capped at 20k chars; JSON overhead is small
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        length = request.headers.get("content-length")
+        if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+            response = JSONResponse(
+                status_code=413, content={"detail": "Request body too large."})
+        else:
+            response = await call_next(request)
+        h = response.headers
+        h["Content-Security-Policy"] = CSP
+        h["X-Content-Type-Options"] = "nosniff"
+        h["X-Frame-Options"] = "DENY"
+        h["Referrer-Policy"] = "no-referrer"
+        h["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+        h["Cross-Origin-Opener-Policy"] = "same-origin"
+        h["Cross-Origin-Resource-Policy"] = "same-origin"
+        # HSTS only when the request actually arrived over HTTPS (Render and
+        # similar proxies terminate TLS and set X-Forwarded-Proto). Sending it
+        # on plain-HTTP localhost would be ignored at best, harmful at worst.
+        proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+        if proto.split(",")[0].strip().lower() == "https":
+            h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        if request.url.path.startswith("/api/"):
+            h["Cache-Control"] = "no-store"
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 _hits: dict[str, deque] = defaultdict(deque)
 
@@ -53,7 +104,7 @@ def _validate(text: str) -> None:
         raise HTTPException(413, f"Text exceeds {settings.max_prompt_chars} characters.")
 
 
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 async def index() -> FileResponse:
     return FileResponse(STATIC / "index.html")
 

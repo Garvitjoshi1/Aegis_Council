@@ -14,6 +14,16 @@ network. Optionally add free local models via [Ollama](https://ollama.com) or an
 OpenAI-compatible endpoint you already have access to. MIT licensed — use it,
 self-host it, build on it.
 
+## Web UI
+
+The landing page is a complete product page and working console: live service
+status, sample leaks, verdict/findings/redacted-text results, council answers
+with consensus and disputed claims, an audit viewer with chain verification,
+detector coverage, API reference and self-host instructions. It uses system
+font stacks only (no webfont downloads), meets WCAG AA contrast on every
+text/background pair, and is served under a strict same-origin
+Content-Security-Policy with no inline script or style.
+
 ## How it works
 
 ```mermaid

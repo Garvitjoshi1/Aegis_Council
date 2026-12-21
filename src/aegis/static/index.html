@@ -3,209 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aegis Council — LLM sensitive-data leakage prevention</title>
-<meta name="description" content="Free, open-source: deterministic redaction, multi-model consensus, rule-based governance, tamper-evident audit.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--paper:#f4f1ea;--ink:#1a1a17;--muted:#5c594f;--accent:#1d4d3b;--rule:#d8d2c4;--card:#fbf9f4;
---crit:#8c2b1d;--high:#9a5b13;--med:#6b6210}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);
-font-family:Inter,system-ui,sans-serif;line-height:1.55}
-.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-header{border-bottom:1px solid var(--ink);padding:28px 0 20px}
-.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
-text-transform:uppercase;color:var(--accent)}
-h1{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:clamp(38px,6vw,64px);
-line-height:1.02;margin:8px 0 10px}h1 em{font-style:italic;font-weight:500}
-.lede{max-width:68ch;color:var(--muted);font-size:17px;margin:0}
-section{padding:28px 0;border-bottom:1px solid var(--rule)}
-h2{font-family:Fraunces,Georgia,serif;font-size:26px;margin:0 0 14px}
-.num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);margin-right:10px}
-textarea{width:100%;min-height:130px;padding:14px;border:1px solid var(--ink);border-radius:4px;
-background:var(--card);font:15px/1.5 Inter,sans-serif;color:var(--ink);resize:vertical}
-textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-button{font:600 14px Inter,sans-serif;padding:11px 20px;border-radius:4px;cursor:pointer;
-border:1px solid var(--ink);background:var(--accent);color:#fff}
-button.secondary{background:transparent;color:var(--ink)}
-button:disabled{opacity:.55;cursor:wait}
-.samples button{font-weight:500;padding:7px 12px;font-size:13px;background:transparent;color:var(--muted);
-border-color:var(--rule)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--accent);
-padding:16px;border-radius:4px}
-.card h3{margin:0 0 4px;font-size:15px}.card .prov{font-family:"IBM Plex Mono",monospace;
-font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-.card p{font-size:14.5px;margin:10px 0 0;white-space:pre-wrap}
-.mono{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--card);
-border:1px solid var(--rule);padding:14px;border-radius:4px;white-space:pre-wrap;word-break:break-word}
-mark{background:#f3d9c8;color:var(--crit);padding:0 3px;border-radius:2px;font-weight:600}
-.chip{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;padding:3px 9px;
-border:1px solid var(--rule);border-radius:99px;margin:0 6px 6px 0;background:var(--card)}
-.chip.critical{color:var(--crit);border-color:var(--crit)}
-.chip.high{color:var(--high);border-color:var(--high)}
-.chip.medium{color:var(--med);border-color:var(--med)}
-.verdict{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
-.decision{font-family:Fraunces,serif;font-size:34px;font-weight:650;text-transform:capitalize}
-.decision.pass{color:var(--accent)}.decision.redact{color:var(--high)}
-.decision.flag{color:var(--med)}.decision.block{color:var(--crit)}
-.meter{height:8px;background:var(--rule);border-radius:99px;overflow:hidden;max-width:420px}
-.meter i{display:block;height:100%;background:var(--accent)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
-.hash{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);word-break:break-all}
-footer{padding:22px 0 40px;color:var(--muted);font-size:13.5px}
-.hidden{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<title>Aegis Council — stop sensitive data reaching your LLM</title>
+<meta name="description" content="Free, open-source LLM sensitive-data leakage prevention: deterministic scan and redaction before any model sees your text, multi-model council consensus, rule-based governance, tamper-evident audit log.">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131711'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23F1EFE6' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="eyebrow">Open source · Free forever · MIT</div>
-  <h1>Aegis <em>Council</em></h1>
-  <p class="lede">Sensitive data is scanned and redacted by deterministic rules
-  <strong>before</strong> any model sees your text. A council of models then answers
-  independently, claims are checked for consensus, and a rule-based governance layer —
-  not another model — decides what may pass. Every decision is written to a
-  tamper-evident, hash-chained audit log.</p>
+<a class="skip" href="#console">Skip to the console</a>
+
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="brand" href="#top" aria-label="Aegis Council home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5 L14.5 20 L21 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Aegis&nbsp;Council</span>
+    </a>
+    <nav aria-label="Page">
+      <a href="#console">Console</a>
+      <a href="#how">How it works</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#api">API</a>
+      <a href="#self-host">Self-host</a>
+      <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
 
-<section>
-  <h2><span class="num">01</span>Submit a prompt or document</h2>
-  <textarea id="input" aria-label="Prompt or document"></textarea>
-  <div class="row samples" id="samples"></div>
-  <div class="row">
-    <button id="run">Convene the council</button>
-    <button id="scan" class="secondary">Scan &amp; redact only</button>
-    <span id="status" role="status"></span>
-  </div>
-</section>
-
-<section id="scanSection" class="hidden">
-  <h2><span class="num">02</span>What was found &amp; redacted</h2>
-  <div id="chips"></div>
-  <div class="mono" id="redacted"></div>
-</section>
-
-<section id="councilSection" class="hidden">
-  <h2><span class="num">03</span>The council answers</h2>
-  <div class="grid" id="answers"></div>
-  <h2 style="margin-top:26px"><span class="num">04</span>Consensus &amp; governance verdict</h2>
-  <div class="verdict">
-    <div class="decision" id="decision"></div>
-    <div style="flex:1;min-width:260px">
-      <div id="reasons"></div>
-      <p style="margin:14px 0 6px"><strong>Council agreement:</strong> <span id="score"></span></p>
-      <div class="meter"><i id="meterFill"></i></div>
-      <p style="margin:16px 0 6px"><strong>Final answer</strong></p>
-      <div class="mono" id="final"></div>
-      <p class="hash" id="auditHash"></p>
+<main id="top">
+  <!-- Hero -->
+  <section class="hero wrap" aria-labelledby="hero-h">
+    <p class="kicker">Open source · MIT · Runs free</p>
+    <h1 id="hero-h">Sensitive data is redacted <em>before</em> any model sees it.</h1>
+    <p class="lede">People paste API keys, passwords, card numbers and customer records into
+    chatbots every day. Aegis Council sits in front of the model: deterministic rules scan
+    and redact your text first, a council of models answers independently on the redacted
+    version, claims are checked for consensus, and a rule-based governance layer — not
+    another model — decides what may pass. Every decision is written to a tamper-evident,
+    hash-chained audit log.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#console">Try the console</a>
+      <a class="btn btn-ghost" href="#self-host">Run it yourself, free</a>
     </div>
+    <dl class="status-strip" aria-label="Live service status">
+      <div><dt>Service</dt><dd id="st-status">checking…</dd></div>
+      <div><dt>Version</dt><dd id="st-version">—</dd></div>
+      <div><dt>Council</dt><dd id="st-council">—</dd></div>
+      <div><dt>Policy mode</dt><dd id="st-policy">—</dd></div>
+    </dl>
+  </section>
+
+  <!-- Console -->
+  <section class="band" id="console" aria-labelledby="console-h">
+    <div class="wrap">
+      <h2 id="console-h"><span class="sec-num">01</span> Console</h2>
+      <p class="section-lede">Paste a prompt or document. Nothing you type is stored in your
+      browser, and redacted values are never sent to a model or written to the audit log.
+      Try a sample — each one contains a different class of leak.</p>
+
+      <div class="console-grid">
+        <div class="console-main">
+          <label for="input">Prompt or document</label>
+          <textarea id="input" rows="7" maxlength="20000" spellcheck="false"
+            aria-describedby="input-hint char-count"
+            placeholder="e.g. Draft a reply to a customer. Their card is 4242 4242 4242 4242 and the staging key is sk-…"></textarea>
+          <div class="input-meta">
+            <span id="input-hint">Maximum 20,000 characters.</span>
+            <span id="char-count" class="tabular" aria-live="off">0 / 20,000</span>
+          </div>
+          <div class="actions">
+            <button type="button" id="run" class="btn btn-primary">Convene the council</button>
+            <button type="button" id="scan" class="btn btn-ghost">Scan &amp; redact only</button>
+            <button type="button" id="clear" class="btn btn-quiet">Clear</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </div>
+        <fieldset class="samples">
+          <legend>Sample leaks</legend>
+          <div id="sample-list"></div>
+        </fieldset>
+      </div>
+
+      <!-- Results -->
+      <div id="results" hidden>
+        <div class="verdict-row">
+          <div>
+            <p class="verdict-label">Governance verdict</p>
+            <p class="decision" id="decision">—</p>
+          </div>
+          <dl class="verdict-facts">
+            <div><dt>Risk level</dt><dd id="risk">—</dd></div>
+            <div><dt>Findings</dt><dd id="finding-count" class="tabular">—</dd></div>
+            <div><dt>Council agreement</dt><dd id="agreement" class="tabular">—</dd></div>
+          </dl>
+        </div>
+        <div class="meter" role="img" id="meter" aria-label="Council agreement meter">
+          <span id="meter-fill"></span>
+        </div>
+        <ul id="reasons" class="reasons"></ul>
+
+        <h3>Findings</h3>
+        <div class="table-scroll">
+          <table id="findings-table">
+            <caption class="visually-hidden">Sensitive data found and redacted, by type and severity</caption>
+            <thead><tr><th scope="col">Type</th><th scope="col">Severity</th>
+            <th scope="col">Confidence</th><th scope="col">Redaction token</th></tr></thead>
+            <tbody id="findings-body"></tbody>
+          </table>
+        </div>
+        <p id="no-findings" class="empty-note" hidden>No sensitive data found in this text.</p>
+
+        <div class="block-head">
+          <h3>Redacted text — this is all a model ever sees</h3>
+          <button type="button" class="btn btn-quiet copy-btn" data-copy="redacted">Copy</button>
+        </div>
+        <pre class="mono-block" id="redacted" tabindex="0"></pre>
+      </div>
+
+      <div id="council-results" hidden>
+        <h3>The council answers <span class="h3-note">(on redacted text only)</span></h3>
+        <div class="council-grid" id="answers"></div>
+
+        <div class="claims-grid">
+          <div>
+            <h4>Consensus claims</h4>
+            <ul id="consensus-claims" class="claims"></ul>
+          </div>
+          <div>
+            <h4>Disputed claims</h4>
+            <ul id="disputed-claims" class="claims"></ul>
+          </div>
+        </div>
+
+        <div class="block-head">
+          <h3>Final answer</h3>
+          <button type="button" class="btn btn-quiet copy-btn" data-copy="final">Copy</button>
+        </div>
+        <pre class="mono-block final-block" id="final" tabindex="0"></pre>
+        <p class="hash-line" id="audit-hash"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audit -->
+  <section class="wrap" id="audit" aria-labelledby="audit-h">
+    <h2 id="audit-h"><span class="sec-num">02</span> Audit trail</h2>
+    <p class="section-lede">Each council run appends a hash-chained, HMAC-signed entry.
+    Raw sensitive values are never stored — only finding types, hashes and the redacted
+    text. Verify the chain at any time; any tampering breaks it.</p>
+    <div class="actions">
+      <button type="button" id="load-audit" class="btn btn-ghost">Load audit log</button>
+      <button type="button" id="verify" class="btn btn-ghost">Verify hash chain</button>
+      <span id="verify-result" class="status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="table-scroll" id="audit-wrap" hidden>
+      <table id="audit-table">
+        <caption class="visually-hidden">Recent audit log entries</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Event</th><th scope="col">Decision</th>
+        <th scope="col">Finding types</th><th scope="col">Entry hash</th></tr></thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </div>
+    <p id="audit-empty" class="empty-note" hidden>No audit entries yet — convene the council first.</p>
+  </section>
+
+  <!-- How it works -->
+  <section class="band band-dark" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h"><span class="sec-num">03</span> How it works</h2>
+      <ol class="steps">
+        <li><h3>Scan</h3><p>Deterministic detectors — regex plus checksum validation
+          (Luhn for cards, Verhoeff for Aadhaar, mod-97 for IBAN) and entropy checks for
+          secret assignments. No model is involved, so results are reproducible.</p></li>
+        <li><h3>Redact</h3><p>Values become stable tokens such as
+          <code>[REDACTED:EMAIL:1a2b3c4d]</code>. Originals are kept only as hashes, or
+          encrypted if you set a vault key. Models never receive the original text.</p></li>
+        <li><h3>Council</h3><p>Three built-in responders — Analyst, Skeptic, Synthesizer —
+          answer independently, free and offline. Add Ollama or any OpenAI-compatible
+          endpoint you already have access to.</p></li>
+        <li><h3>Consensus</h3><p>Answers are split into claims; claims supported by a
+          majority of members form the consensus. Low agreement flags the answer for
+          human review instead of passing silently.</p></li>
+        <li><h3>Governance</h3><p>Plain rules decide <strong>pass / redact / flag /
+          block</strong>. If a model answer itself contains critical sensitive data, it
+          is withheld. The verdict is signed and audit-logged.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Coverage -->
+  <section class="wrap" id="coverage" aria-labelledby="coverage-h">
+    <h2 id="coverage-h"><span class="sec-num">04</span> What it catches</h2>
+    <p class="section-lede">Detection is deliberately boring: explicit patterns, checksums
+    and context rules, with guards so placeholders, environment-variable references,
+    UUIDs, git SHAs and order numbers are <em>not</em> flagged.</p>
+    <div class="coverage-grid">
+      <article>
+        <h3>Credentials</h3>
+        <ul>
+          <li>API keys — OpenAI, AWS, GitHub, and prefixed provider secrets
+            (<code>whsec_</code>, <code>sk_live_</code>, <code>xoxb-</code>, <code>glpat-</code>,
+            <code>hf_</code>, <code>npm_</code> and more)</li>
+          <li>Connection strings, including symbols inside the password —
+            <code>mongodb+srv://user:P@ss!@host</code></li>
+          <li>Assignments in every common shape: <code>.env</code>, JSON, code,
+            Kubernetes YAML name/value pairs</li>
+          <li>Passwords in prose — “using passphrase …”, “type BlueCoffee#99 into the
+            override box”, partial secrets with hints</li>
+          <li>Split/concatenated secret fragments, JWTs, bearer and Basic auth,
+            private keys and key paths</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Personal &amp; financial data</h3>
+        <ul>
+          <li>Email addresses and phone numbers</li>
+          <li>Credit cards (Luhn-validated), IBAN (mod-97)</li>
+          <li>Aadhaar (Verhoeff-validated), PAN, SSN</li>
+          <li>Dates of birth</li>
+          <li>Security-question answers — mother’s maiden name, first pet — as
+            account-recovery PII</li>
+          <li>Internal IP addresses (low severity)</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Deliberately not flagged</h3>
+        <ul>
+          <li>Placeholders — <code>your-api-key-here</code>, <code>changeme</code></li>
+          <li>Environment references — <code>process.env.API_KEY</code>, <code>${SECRET}</code></li>
+          <li>UUIDs, session IDs and cache keys</li>
+          <li>Git SHAs and order numbers</li>
+          <li>Ordinary prose — “the password is incorrect”</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="band" id="api" aria-labelledby="api-h">
+    <div class="wrap">
+      <h2 id="api-h"><span class="sec-num">05</span> API</h2>
+      <p class="section-lede">The same pipeline over HTTP. JSON in, JSON out; rate-limited;
+      optional <code>X-API-Key</code> authentication when you expose it beyond localhost.</p>
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">API endpoints</caption>
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /api/v1/analyze</code></td><td>Scan and redact only — findings, risk level, decision.</td></tr>
+            <tr><td><code>POST /api/v1/council</code></td><td>Full run — redaction, council answers, consensus, signed verdict.</td></tr>
+            <tr><td><code>GET /api/v1/health</code></td><td>Status, version, council members, policy mode.</td></tr>
+            <tr><td><code>GET /api/v1/models</code></td><td>Council members and providers.</td></tr>
+            <tr><td><code>GET /api/v1/audit</code></td><td>Recent audit entries (hashes and finding types only).</td></tr>
+            <tr><td><code>GET /api/v1/audit/verify</code></td><td>Recompute the hash chain and report validity.</td></tr>
+            <tr><td><code>GET /api/v1/metrics</code></td><td>Counters for runs, decisions and findings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="block-head">
+        <h3>Example</h3>
+        <button type="button" class="btn btn-quiet copy-btn" data-copy="curl-example">Copy</button>
+      </div>
+      <pre class="mono-block code-block" id="curl-example" tabindex="0">curl -X POST https://aegis-council.onrender.com/api/v1/council \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "Reply to priya@example.com about the refund."}'</pre>
+    </div>
+  </section>
+
+  <!-- Self-host -->
+  <section class="wrap" id="self-host" aria-labelledby="self-host-h">
+    <h2 id="self-host-h"><span class="sec-num">06</span> Run it yourself — free</h2>
+    <p class="section-lede">The built-in council needs no API keys and no network. Self-host
+    on your machine, in Docker, or on any free Python host. Before exposing it beyond
+    localhost, set a strong <code>AEGIS_SIGNING_SECRET</code> and <code>AEGIS_API_KEY</code>.</p>
+    <div class="selfhost-grid">
+      <div>
+        <h3>Local</h3>
+        <pre class="mono-block code-block" tabindex="0">pip install .
+aegis            # http://localhost:8000</pre>
+      </div>
+      <div>
+        <h3>Docker</h3>
+        <pre class="mono-block code-block" tabindex="0">docker compose up --build</pre>
+      </div>
+      <div>
+        <h3>Free host (Render)</h3>
+        <pre class="mono-block code-block" tabindex="0">Build:  pip install .
+Start:  uvicorn aegis.main:app \
+          --host 0.0.0.0 --port $PORT</pre>
+      </div>
+    </div>
+    <p class="note">Optional: add free local models via Ollama, or any OpenAI-compatible
+    endpoint, through environment variables — see the README in the repository. Redaction
+    is irreversible unless you set <code>AEGIS_VAULT_KEY</code>, in which case originals
+    are stored encrypted and restorable only with that key.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <p><strong>Aegis Council</strong> — free, open-source LLM sensitive-data leakage prevention.</p>
+    <p>
+      <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">Repository</a> ·
+      <a href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/LICENSE" rel="noopener">MIT licence</a> ·
+      <a href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/SECURITY.md" rel="noopener">Security policy</a>
+    </p>
+    <p class="footer-small">Regex and checksum detection cannot catch every form of sensitive
+    data — names in free text and heavily obfuscated secrets can slip through. Aegis Council
+    reduces leakage risk; it is not a compliance guarantee.</p>
   </div>
-</section>
+</footer>
 
-<section>
-  <h2><span class="num">05</span>Audit trail</h2>
-  <div class="row" style="margin:0 0 12px">
-    <button id="loadAudit" class="secondary">Load audit log</button>
-    <button id="verify" class="secondary">Verify hash chain</button>
-    <span id="verifyResult" role="status"></span>
-  </div>
-  <div id="auditTable"></div>
-</section>
-
-<footer>Aegis Council runs entirely on your machine or any free host. The built-in demo
-council needs no API keys; add Ollama or any OpenAI-compatible endpoint via environment
-variables. Redacted values are never sent to models and never stored in the audit log.</footer>
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-const SAMPLES = {
-  "Fake API key + email": "Please draft a reply to priya.sharma@example.com confirming the deployment. The staging key is sk-proj-FAKE1234567890abcdefghijklmnopqrstuv and must not be shared.",
-  "Card + phone": "Customer Rahul called from +91 98765 43210 about a refund to card 4242 4242 4242 4242. Summarise what we should do next.",
-  "Password in a ticket": "Login issue on the admin panel. Temporary credentials were set as password=TempPass!234 for the support account. What is the safe next step?",
-  "Clean question": "Explain, in simple terms, why deterministic rules are useful for governing LLM outputs in regulated industries."
-};
-for (const [label, text] of Object.entries(SAMPLES)) {
-  const b = document.createElement("button");
-  b.textContent = label;
-  b.onclick = () => { $("input").value = text; };
-  $("samples").appendChild(b);
-}
-$("input").value = SAMPLES["Fake API key + email"];
-
-const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function highlight(redacted) {
-  return esc(redacted).replace(/\[REDACTED:[A-Z_]+:[0-9a-f]{8}\]/g, m => `<mark>${m}</mark>`);
-}
-function showScan(data, text) {
-  $("scanSection").classList.remove("hidden");
-  $("chips").innerHTML = data.findings.length
-    ? data.findings.map(f => `<span class="chip ${f.severity}">${esc(f.type)} · ${f.severity}</span>`).join("")
-    : `<span class="chip">no sensitive data found</span>`;
-  $("redacted").innerHTML = highlight(text);
-}
-async function post(path) {
-  const text = $("input").value.trim();
-  if (!text) return;
-  $("run").disabled = $("scan").disabled = true;
-  $("status").textContent = "Working…";
-  try {
-    const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
-                                 body: JSON.stringify({text})});
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || r.statusText);
-    return data;
-  } catch (e) {
-    $("status").textContent = "Error: " + e.message;
-  } finally {
-    $("run").disabled = $("scan").disabled = false;
-    if ($("status").textContent === "Working…") $("status").textContent = "";
-  }
-}
-$("scan").onclick = async () => {
-  const d = await post("/api/v1/analyze");
-  if (d) showScan(d, d.redacted_text);
-};
-$("run").onclick = async () => {
-  const d = await post("/api/v1/council");
-  if (!d) return;
-  showScan(d, d.redacted_prompt);
-  $("councilSection").classList.remove("hidden");
-  $("answers").innerHTML = d.answers.map(a => `
-    <article class="card"><h3>${esc(a.member)}</h3>
-    <div class="prov">${esc(a.provider)}</div>
-    <p>${esc(a.error ? "Unavailable: " + a.error : a.answer)}</p></article>`).join("");
-  const dec = $("decision");
-  dec.textContent = d.decision;
-  dec.className = "decision " + d.decision;
-  $("reasons").innerHTML = d.reasons.map(r => `<p style="margin:4px 0">${esc(r)}</p>`).join("");
-  const score = d.consensus.agreement_score;
-  $("score").textContent = score === null ? "n/a" : Math.round(score * 100) + "%";
-  $("meterFill").style.width = (score === null ? 0 : score * 100) + "%";
-  $("final").textContent = d.final_answer || "(withheld by governance)";
-  $("auditHash").textContent = "Audit entry " + d.audit_entry_hash +
-    " · verdict signature " + d.verdict_signature;
-};
-$("loadAudit").onclick = async () => {
-  const d = await (await fetch("/api/v1/audit?limit=20")).json();
-  $("auditTable").innerHTML = d.entries.length ? `<table>
-    <tr><th>#</th><th>Event</th><th>Decision</th><th>Findings</th><th>Entry hash</th></tr>
-    ${d.entries.map(e => `<tr><td>${e.seq}</td><td>${esc(e.event)}</td>
-      <td>${esc(e.payload.decision || "")}</td>
-      <td>${(e.payload.findings || []).map(f => esc(f.type)).join(", ") || "—"}</td>
-      <td class="hash">${e.entry_hash.slice(0, 24)}…</td></tr>`).join("")}</table>`
-    : "<p>No audit entries yet — convene the council first.</p>";
-};
-$("verify").onclick = async () => {
-  const d = await (await fetch("/api/v1/audit/verify")).json();
-  $("verifyResult").textContent = d.valid
-    ? `Chain valid across ${d.entries} entries.`
-    : `Chain broken at entry ${d.broken_at_seq}.`;
-};
-</script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>

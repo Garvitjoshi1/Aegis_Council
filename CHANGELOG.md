@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.0 — 2026-12-21
+
+Complete web UI/UX rebuild and security hardening (detector logic unchanged):
+
+- New audit-report theme: bone paper, ink, one deep green, signal colours
+  only for findings. No gradients, glassmorphism, glow, emoji or webfonts —
+  system font stacks (serif display, grotesque body, mono data) with
+  Devanagari fallbacks, so the page renders identically offline with no
+  layout shift.
+- Complete product page: masthead/nav, hero with live service status,
+  console with eight sample leaks, verdict + findings table + highlighted
+  redacted text, council answers, consensus/disputed claims, audit viewer
+  with chain verification, how-it-works, detector coverage, API reference
+  with copyable curl example, self-host instructions, footer.
+- Accessibility: WCAG AA contrast verified programmatically for every
+  text/background pair (all ≥ 5.86:1, body text 15.44:1), 16px minimum
+  body text, ≥44px tap targets, visible focus, skip link, landmarks,
+  aria-live status, reduced-motion support, responsive at 360–1440px.
+- Security headers on every response: strict same-origin
+  Content-Security-Policy (no inline script/style — UI split into
+  /static/app.js + /static/app.css), nosniff, frame denial, no-referrer,
+  minimal Permissions-Policy, COOP/CORP same-origin, HSTS when behind an
+  HTTPS proxy, no-store on API responses. Swagger/ReDoc disabled (CDN
+  scripts); no CORS wildcard; 256 KB request-body cap.
+- XSS: the frontend uses textContent/createTextNode exclusively (zero
+  innerHTML); prompts are never stored in the browser.
+- 67 tests passing (8 new security-header tests), ruff clean;
+  pip-audit clean for runtime dependencies.
+
 ## 0.3.0 — 2026-12-21
 
 Detection round 2 from live testing (8 new cases, previously 3/8):

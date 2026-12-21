@@ -20,6 +20,16 @@ reports within 7 days.
   and restorable only with that key.
 - Set a strong `AEGIS_SIGNING_SECRET` and `AEGIS_API_KEY` before exposing
   the service beyond localhost.
+- Every HTTP response carries a strict same-origin Content-Security-Policy
+  (no inline script/style, no framing), `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer`, a minimal `Permissions-Policy`, and
+  same-origin COOP/CORP. HSTS is sent when the request arrives over HTTPS
+  (directly or via a proxy's `X-Forwarded-Proto`). There is no CORS
+  allowance by default, request bodies are capped at 256 KB, API responses
+  are `Cache-Control: no-store`, and error responses never include stack
+  traces or filesystem paths.
+- The web UI renders all user/API text via `textContent` (no `innerHTML`)
+  and never stores prompts in browser storage.
 
 ## Known limitations
 
