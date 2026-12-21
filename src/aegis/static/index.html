@@ -1,189 +1,263 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aegis Council — stop sensitive data reaching your LLM</title>
-<meta name="description" content="Free, open-source LLM sensitive-data leakage prevention: deterministic scan and redaction before any model sees your text, multi-model council consensus, rule-based governance, tamper-evident audit log.">
+<title>Aegis Council — redact before any model sees it</title>
+<meta name="description" content="Free, open-source LLM sensitive-data leakage prevention. Paste a prompt; sensitive data is scanned and redacted before any model sees it, then a council answers on the redacted text.">
 <link rel="stylesheet" href="/static/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101418'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23FFB224' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171717'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23FFB224' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
-<a class="skip" href="#console">Skip to the console</a>
+<a class="skip" href="#composer-input">Skip to the composer</a>
 
-<header class="masthead">
-  <div class="wrap masthead-in">
-    <a class="brand" href="#top" aria-label="Aegis Council home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5 L14.5 20 L21 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      <span>AEGIS&nbsp;COUNCIL</span>
-    </a>
-    <nav aria-label="Page">
-      <a href="#console">Console</a>
-      <a href="#self-host">Self-host</a>
-      <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">GitHub</a>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="side-head">
+      <span class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5 L14.5 20 L21 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Aegis Council</span>
+      </span>
+      <button type="button" class="icon-btn side-close" id="sidebar-close" aria-label="Close sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <button type="button" class="new-chat" id="new-chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 V19 M5 12 H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      New chat
+    </button>
+
+    <nav class="side-section" aria-labelledby="samples-h">
+      <h2 class="side-label" id="samples-h">Sample leaks</h2>
+      <div id="sample-list" class="sample-list"></div>
+      <p class="side-note">Samples fill the composer — nothing is sent until you choose an action.</p>
     </nav>
+
+    <div class="side-foot">
+      <p class="service-line"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="service-status">Checking service…</span></p>
+      <div class="guest" aria-label="Session">
+        <span class="guest-avatar" aria-hidden="true">G</span>
+        <span class="guest-text">
+          <strong id="guest-name">Guest session</strong>
+          <small>No account needed</small>
+        </span>
+      </div>
+      <nav class="side-links" aria-label="About and legal">
+        <button type="button" class="side-link" id="open-settings">Settings</button>
+        <button type="button" class="side-link" id="open-terms">Terms</button>
+        <button type="button" class="side-link" id="open-privacy">Privacy</button>
+        <a class="side-link" href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- Main column -->
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="sidebar-open" aria-label="Open sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <p class="topbar-title">Aegis Council <span class="topbar-sub" id="topbar-version"></span></p>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5 A8.5 8.5 0 1 1 9.5 4 A7 7 0 0 0 20 14.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <main class="thread-wrap" id="thread-wrap">
+      <div class="thread" id="thread">
+        <section class="empty" id="empty-state" aria-labelledby="empty-h">
+          <h1 id="empty-h">What should the council check?</h1>
+          <p class="empty-lede">Paste a prompt below. Sensitive data is scanned and
+          redacted <strong>before</strong> any model sees it — your message is shown
+          back to you only in its redacted form.</p>
+          <div class="chips" id="suggestion-chips" role="group" aria-label="Try a sample"></div>
+          <p class="empty-note">Free and open source (MIT). Please use synthetic examples,
+          not real production secrets.</p>
+        </section>
+        <div id="messages" aria-label="Conversation"></div>
+      </div>
+    </main>
+
+    <div class="composer-zone">
+      <form class="composer" id="composer" aria-label="Send a prompt">
+        <label class="visually-hidden" for="composer-input">Prompt or document to check</label>
+        <textarea id="composer-input" rows="1" maxlength="20000" spellcheck="false"
+          placeholder="Paste a prompt — secrets are hidden before anything is shown or sent to a model"
+          aria-describedby="composer-hint char-count"></textarea>
+        <div class="composer-row">
+          <span class="composer-hint" id="composer-hint">Enter sends · Shift+Enter for a new line</span>
+          <span class="char-count tabular" id="char-count">0 / 20,000</span>
+        </div>
+        <div class="composer-actions">
+          <button type="button" class="btn btn-primary" id="btn-council">Convene the council</button>
+          <button type="button" class="btn btn-secondary" id="btn-scan">Scan &amp; redact only</button>
+        </div>
+      </form>
+      <footer class="page-foot">
+        <p>Aegis Council can miss obfuscated secrets — it reduces leakage risk, it is not a
+        compliance guarantee.
+        <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/LICENSE" rel="noopener">MIT</a> ·
+        <button type="button" class="foot-link" data-open="terms">Terms</button> ·
+        <button type="button" class="foot-link" data-open="privacy">Privacy</button> ·
+        <button type="button" class="foot-link" data-open="settings">Settings</button></p>
+      </footer>
+    </div>
   </div>
-</header>
+</div>
 
-<main id="top">
-  <!-- Hero -->
-  <section class="hero wrap" aria-labelledby="hero-h">
-    <p class="kicker"><span class="status-dot" aria-hidden="true"></span>Guard post · Open source · MIT · Runs free</p>
-    <h1 id="hero-h">Sensitive data is redacted <em>before</em> any model sees it.</h1>
-    <p class="lede">People paste API keys, passwords, card numbers and customer records into
-    chatbots every day. Aegis Council stands watch in front of the model: deterministic rules
-    scan and redact your text first, a council of models answers independently on the redacted
-    version, claims are checked for consensus, and a rule-based governance layer — not
-    another model — decides what may pass. Every decision is written to a tamper-evident,
-    hash-chained audit log.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#console">Try the console</a>
-      <a class="btn btn-ghost" href="#self-host">Run it yourself, free</a>
-    </div>
-    <dl class="status-strip" aria-label="Live service status">
-      <div><dt>Service</dt><dd id="st-status">checking…</dd></div>
-      <div><dt>Version</dt><dd id="st-version">—</dd></div>
-      <div><dt>Council</dt><dd id="st-council">—</dd></div>
-      <div><dt>Policy mode</dt><dd id="st-policy">—</dd></div>
-    </dl>
-  </section>
-
-  <!-- Console -->
-  <section class="band" id="console" aria-labelledby="console-h">
-    <div class="wrap">
-      <h2 id="console-h"><span class="sec-num">01</span> Console</h2>
-      <p class="section-lede">Paste a prompt or document. Nothing you type is stored in your
-      browser, and redacted values are never sent to a model or written to the audit log.
-      Try a sample — each one contains a different class of leak.</p>
-
-      <div class="console-grid">
-        <div class="console-main">
-          <label for="input">Prompt or document</label>
-          <textarea id="input" rows="7" maxlength="20000" spellcheck="false"
-            aria-describedby="input-hint char-count"
-            placeholder="e.g. Draft a reply to a customer. Their card is 4242 4242 4242 4242 and the staging key is sk-…"></textarea>
-          <div class="input-meta">
-            <span id="input-hint">Maximum 20,000 characters.</span>
-            <span id="char-count" class="tabular" aria-live="off">0 / 20,000</span>
-          </div>
-          <div class="actions">
-            <button type="button" id="run" class="btn btn-primary">Convene the council</button>
-            <button type="button" id="scan" class="btn btn-ghost">Scan &amp; redact only</button>
-            <button type="button" id="clear" class="btn btn-quiet">Clear</button>
-          </div>
-          <p id="status" class="status" role="status" aria-live="polite"></p>
-        </div>
-        <fieldset class="samples">
-          <legend>Sample leaks</legend>
-          <div id="sample-list"></div>
-        </fieldset>
-      </div>
-
-      <!-- Results -->
-      <div id="results" hidden>
-        <div class="verdict-row">
-          <div>
-            <p class="verdict-label">Governance verdict</p>
-            <p class="decision" id="decision">—</p>
-          </div>
-          <dl class="verdict-facts">
-            <div><dt>Risk level</dt><dd id="risk">—</dd></div>
-            <div><dt>Findings</dt><dd id="finding-count" class="tabular">—</dd></div>
-            <div><dt>Council agreement</dt><dd id="agreement" class="tabular">—</dd></div>
-          </dl>
-        </div>
-        <div class="meter" role="img" id="meter" aria-label="Council agreement meter">
-          <span id="meter-fill"></span>
-        </div>
-        <ul id="reasons" class="reasons"></ul>
-
-        <h3>Findings</h3>
-        <div class="table-scroll">
-          <table id="findings-table">
-            <caption class="visually-hidden">Sensitive data found and redacted, by type and severity</caption>
-            <thead><tr><th scope="col">Type</th><th scope="col">Severity</th>
-            <th scope="col">Confidence</th><th scope="col">Redaction token</th></tr></thead>
-            <tbody id="findings-body"></tbody>
-          </table>
-        </div>
-        <p id="no-findings" class="empty-note" hidden>No sensitive data found in this text.</p>
-
-        <div class="block-head">
-          <h3>Redacted text — this is all a model ever sees</h3>
-          <button type="button" class="btn btn-quiet copy-btn" data-copy="redacted">Copy</button>
-        </div>
-        <pre class="mono-block" id="redacted" tabindex="0"></pre>
-      </div>
-
-      <div id="council-results" hidden>
-        <h3>The council answers <span class="h3-note">(on redacted text only)</span></h3>
-        <div class="council-grid" id="answers"></div>
-
-        <div class="claims-grid">
-          <div>
-            <h4>Consensus claims</h4>
-            <ul id="consensus-claims" class="claims"></ul>
-          </div>
-          <div>
-            <h4>Disputed claims</h4>
-            <ul id="disputed-claims" class="claims"></ul>
-          </div>
-        </div>
-
-        <div class="block-head">
-          <h3>Final answer</h3>
-          <button type="button" class="btn btn-quiet copy-btn" data-copy="final">Copy</button>
-        </div>
-        <pre class="mono-block final-block" id="final" tabindex="0"></pre>
-        <p class="hash-line" id="audit-hash"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Self-host -->
-  <section class="wrap" id="self-host" aria-labelledby="self-host-h">
-    <h2 id="self-host-h"><span class="sec-num">02</span> Run it yourself — free</h2>
-    <p class="section-lede">The built-in council needs no API keys and no network. Self-host
-    on your machine, in Docker, or on any free Python host. Before exposing it beyond
-    localhost, set a strong <code>AEGIS_SIGNING_SECRET</code> and <code>AEGIS_API_KEY</code>.</p>
-    <div class="selfhost-grid">
-      <div>
-        <h3>Local</h3>
-        <pre class="mono-block code-block" tabindex="0">pip install .
-aegis            # http://localhost:8000</pre>
-      </div>
-      <div>
-        <h3>Docker</h3>
-        <pre class="mono-block code-block" tabindex="0">docker compose up --build</pre>
-      </div>
-      <div>
-        <h3>Free host (Render)</h3>
-        <pre class="mono-block code-block" tabindex="0">Build:  pip install .
-Start:  uvicorn aegis.main:app \
-          --host 0.0.0.0 --port $PORT</pre>
-      </div>
-    </div>
-    <p class="note">Optional: add free local models via Ollama, or any OpenAI-compatible
-    endpoint, through environment variables — see the README in the repository. Redaction
-    is irreversible unless you set <code>AEGIS_VAULT_KEY</code>, in which case originals
-    are stored encrypted and restorable only with that key.</p>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap footer-in">
-    <p><strong>Aegis Council</strong> — free, open-source LLM sensitive-data leakage prevention.</p>
-    <p>
-      <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">Repository</a> ·
-      <a href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/LICENSE" rel="noopener">MIT licence</a> ·
-      <a href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/SECURITY.md" rel="noopener">Security policy</a>
-    </p>
-    <p class="footer-small">Regex and checksum detection cannot catch every form of sensitive
-    data — names in free text and heavily obfuscated secrets can slip through. Aegis Council
-    reduces leakage risk; it is not a compliance guarantee.</p>
+<!-- Consent banner -->
+<div class="consent" id="consent" role="region" aria-label="Cookie and data choices" hidden>
+  <p><strong>Your data, your choice.</strong> This site sets no tracking cookies.
+  With your permission it stores preferences (theme, display name) and — only if you
+  switch it on in Settings — the <em>redacted</em> conversation, on this device only.
+  Raw prompts are never stored. See the
+  <button type="button" class="foot-link" data-open="privacy">Privacy notice</button> and
+  <button type="button" class="foot-link" data-open="terms">Terms</button>.</p>
+  <div class="consent-actions">
+    <button type="button" class="btn btn-primary" id="consent-accept">Accept preferences</button>
+    <button type="button" class="btn btn-secondary" id="consent-essential">Essential only</button>
   </div>
-</footer>
+</div>
 
+<!-- Settings -->
+<dialog class="sheet" id="settings-dialog" aria-labelledby="settings-h">
+  <div class="sheet-head">
+    <h2 id="settings-h">Settings</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="setting">
+    <div>
+      <label for="set-name"><strong>Display name</strong></label>
+      <p>Shown in the sidebar instead of “Guest”. Stored on this device only, after consent.</p>
+    </div>
+    <input type="text" id="set-name" maxlength="40" autocomplete="off" placeholder="Guest">
+  </div>
+  <div class="setting">
+    <div>
+      <label for="set-theme"><strong>Theme</strong></label>
+      <p>Light, dark, or follow your system.</p>
+    </div>
+    <select id="set-theme">
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </div>
+  <div class="setting">
+    <div>
+      <label for="set-remember"><strong>Remember conversation on this device</strong></label>
+      <p>Off by default. When on, only the <em>redacted</em> conversation is saved in
+      this browser — raw prompts are never written to storage. Turning it off deletes
+      the saved copy immediately.</p>
+    </div>
+    <input type="checkbox" id="set-remember" class="switch">
+  </div>
+  <div class="setting">
+    <div>
+      <label for="set-consent"><strong>Local preferences</strong></label>
+      <p id="consent-state">No choice made yet. Nothing is stored on this device until you choose.</p>
+    </div>
+    <select id="set-consent">
+      <option value="">Not chosen</option>
+      <option value="accept">Allow local preferences</option>
+      <option value="essential">Essential only</option>
+    </select>
+  </div>
+  <div class="setting">
+    <div>
+      <strong>Clear local data</strong>
+      <p>Deletes preferences and any saved conversation from this browser, and resets
+      the consent choice.</p>
+    </div>
+    <button type="button" class="btn btn-danger" id="clear-data">Clear</button>
+  </div>
+  <p class="sheet-note">There is no account or login: the demo is free for everyone, and
+  not storing credentials is the safest option. Self-hosting operators can protect the
+  API with <code>AEGIS_API_KEY</code> — see the README.</p>
+</dialog>
+
+<!-- Terms -->
+<dialog class="sheet" id="terms-dialog" aria-labelledby="terms-h">
+  <div class="sheet-head">
+    <h2 id="terms-h">Terms &amp; Conditions</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close terms">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="legal">
+    <h3>1. What this is</h3>
+    <p>Aegis Council is free, open-source software (MIT licence) that scans text for
+    sensitive data, redacts what it finds, and — for council runs — collects model
+    answers on the redacted text under rule-based governance. This public instance is
+    provided for demonstration and evaluation.</p>
+    <h3>2. No warranty</h3>
+    <p>The software and this instance are provided “as is”, without warranty of any
+    kind. Detection is pattern- and checksum-based and cannot catch every form of
+    sensitive data; heavily obfuscated secrets and names in free text can slip
+    through. Aegis Council reduces leakage risk; it is not a compliance guarantee and
+    does not replace your own security review.</p>
+    <h3>3. Your responsibility</h3>
+    <p>Do not paste real production secrets, live credentials, or other people's
+    personal data into this public demo — use synthetic examples. You are responsible
+    for anything you submit and for verifying outputs before acting on them.</p>
+    <h3>4. Acceptable use</h3>
+    <p>Do not use the service to attack, overload, or probe other systems; do not
+    attempt to bypass rate limits or extract other users' data. Requests are
+    rate-limited, and abusive traffic may be blocked.</p>
+    <h3>5. Optional model endpoints</h3>
+    <p>Self-hosted deployments may connect Ollama or OpenAI-compatible endpoints.
+    Those endpoints, their terms, and any data sent to them are the operator's
+    responsibility. Redaction happens before any model call, but no system is
+    infallible.</p>
+    <h3>6. Changes</h3>
+    <p>These terms may change with new releases; the version in the repository is
+    authoritative for self-hosted copies.</p>
+  </div>
+</dialog>
+
+<!-- Privacy -->
+<dialog class="sheet" id="privacy-dialog" aria-labelledby="privacy-h">
+  <div class="sheet-head">
+    <h2 id="privacy-h">Privacy notice</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close privacy notice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="legal">
+    <h3>What happens to your prompt</h3>
+    <p>Your text is sent to this service only to be scanned and redacted. For council
+    runs, models receive the <em>redacted</em> text only. Your raw prompt is never
+    rendered back into the page — the transcript shows the redacted version returned
+    by the scan.</p>
+    <h3>Audit log</h3>
+    <p>Each council run appends a hash-chained, HMAC-signed audit entry containing
+    finding types, hashes and the redacted text. Raw sensitive values are not stored
+    in the audit log. On this free hosted instance the log resets when the service
+    restarts.</p>
+    <h3>Cookies and local storage</h3>
+    <p>This site sets <strong>no tracking cookies</strong> and runs no analytics.
+    Nothing is written to your browser's local storage until you make a consent
+    choice. “Essential only” stores just that choice. “Accept preferences” also
+    stores your theme and display name. The conversation is kept in memory only
+    unless you switch on “Remember conversation” in Settings, in which case only the
+    redacted transcript is saved on this device. You can delete everything with
+    “Clear local data” in Settings.</p>
+    <h3>Accounts</h3>
+    <p>There are no accounts and no login, so no passwords or profile data are
+    collected. A display name, if you set one, never leaves your browser.</p>
+    <h3>Self-hosting</h3>
+    <p>If you run your own copy, you are the operator: you control the audit database,
+    any vault key, and any model endpoints you configure.</p>
+  </div>
+</dialog>
+
+<p class="visually-hidden" role="status" aria-live="polite" id="announcer"></p>
 <script src="/static/app.js" defer></script>
 </body>
 </html>

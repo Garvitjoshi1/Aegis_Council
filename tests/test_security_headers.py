@@ -76,7 +76,12 @@ def test_ui_has_no_inline_script_or_style():
     assert "fonts.googleapis" not in html  # system font stacks, no external fetch
     js = client.get("/static/app.js").text
     assert ".innerHTML" not in js  # textContent-only rendering (XSS guard)
-    assert "localStorage.setItem" not in js and "sessionStorage.setItem" not in js
+    assert "sessionStorage" not in js
+    # Storage is consent-gated (v0.6.0 settings): the only preference write
+    # path refuses to write before a consent choice, and the remembered
+    # transcript is the redacted one, never the raw prompt.
+    assert "if (!prefs.consent) return;" in js
+    assert "aegis.chat.v1" in js and "Scanning…" in js
 
 
 def test_error_responses_do_not_leak_internals():

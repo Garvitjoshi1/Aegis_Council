@@ -16,14 +16,31 @@ self-host it, build on it.
 
 ## Web UI
 
-The landing page is a dark operations-console working page: live service
-status, sample leaks, verdict/findings/redacted-text results, council answers
-with consensus and disputed claims, and self-host instructions. (The audit,
-coverage and API endpoints remain available over HTTP; they are documented
-below rather than on the page.) It uses system font stacks only (no webfont
-downloads), meets WCAG AA contrast on every text/background pair, and is
-served under a strict same-origin Content-Security-Policy with no inline
-script or style.
+The web UI is a clean chat interface: a slim sidebar (New chat, sample leaks,
+service status, guest session, Settings/Terms/Privacy) beside a conversation
+column with the composer pinned at the bottom. Paste a prompt and choose
+**Convene the council** (full run) or **Scan & redact only**. Your message is
+never rendered raw — a neutral "Scanning…" placeholder is replaced by the
+redacted text returned by the API, and the reply shows the governance verdict,
+findings with severity chips, the redacted text, and (for council runs) member
+answers, consensus/disputed claims and the final answer in collapsible
+sections. Light and dark themes are built in.
+
+There is deliberately **no account or login**: the demo is free for everyone,
+and not storing credentials is the safest option for a security tool. A guest
+session with an optional local display name covers personalisation;
+self-hosting operators can protect the API with `AEGIS_API_KEY`.
+
+Settings include a consent choice (the site sets no tracking cookies and
+writes nothing to local storage until you choose; "Essential only" stores just
+that choice), theme and display-name preferences, and an off-by-default
+"Remember conversation on this device" toggle that, when enabled, saves only
+the *redacted* transcript in your browser — raw prompts are never stored.
+Terms & Conditions and a Privacy notice are linked from the sidebar, footer
+and consent banner. The UI uses system font stacks only (no webfont
+downloads), meets WCAG AA contrast on every text/background pair in both
+themes, and is served under a strict same-origin Content-Security-Policy with
+no inline script or style.
 
 ## How it works
 

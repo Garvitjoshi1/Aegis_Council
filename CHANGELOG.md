@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.6.0 — 2026-12-21
+
+Web UI redesigned as a clean GPT-style chat interface (detector/API logic
+unchanged):
+
+- Layout: slim sidebar (New chat, sample leaks, live service status, guest
+  session, Settings/Terms/Privacy/GitHub) + conversation column with the
+  composer pinned at the bottom; sidebar collapses to a hamburger drawer on
+  mobile. Empty state with suggestion chips; samples fill the composer and
+  never auto-send. Light and dark themes (system/light/dark), one restrained
+  amber accent, mono labels and severity chips; no gradients, glass, glow,
+  purple or emoji; system font stacks with Devanagari fallback.
+- Hidden-prompt flow: on submit the raw prompt is never rendered — a neutral
+  "Scanning…" placeholder (with typing indicator) is replaced by the redacted
+  text returned by the API. Two explicit actions, "Convene the council" and
+  "Scan & redact only"; Enter sends with the last chosen action, Shift+Enter
+  for a newline. Replies show verdict chip, risk/findings/agreement, reasons,
+  findings, redacted text with copy, and council answers/consensus/final
+  answer in collapsible sections. Errors keep the prompt hidden and offer
+  retry. Conversation is session-only in memory by default; New chat clears.
+- No login, deliberately: a free public demo gains nothing from accounts and
+  would take on credential-storage risk. Guest session with an optional
+  local display name instead; operators can use `AEGIS_API_KEY`.
+- Settings + consent: first-visit banner (Accept preferences / Essential
+  only); no tracking cookies, and no local-storage writes at all before a
+  consent choice. Essential-only stores just the choice; accepting also
+  stores theme/display name. "Remember conversation on this device" is off
+  by default and, when on, persists only the redacted transcript — raw
+  prompts are never written to storage; turning it off or clearing local
+  data deletes the saved copy immediately.
+- Terms & Conditions and Privacy notice dialogs, linked from sidebar,
+  footer and the consent banner (MIT/no warranty, synthetic examples only,
+  audit log holds hashes/redacted text, optional endpoints are the
+  operator's responsibility, rate limits, acceptable use).
+- Accessibility: WCAG contrast computed for every text/background pair in
+  both themes — light worst 5.38:1 (body 17.07:1), dark worst 6.99:1
+  (body 14.37:1), all above the 4.5:1 AA bar; 16px minimum body text,
+  >=44px targets, visible focus, skip link, aria-live announcements,
+  reduced-motion support, responsive 360–1440px.
+- Security posture unchanged: strict same-origin CSP, no inline
+  script/style, zero innerHTML (textContent/createTextNode only), security
+  headers on every response.
+
 ## 0.5.0 — 2026-12-21
 
 Web page slimmed down and completely rethemed (detector/API logic unchanged):
