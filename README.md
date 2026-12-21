@@ -36,9 +36,17 @@ flowchart LR
    strings with special characters in the password
    (`mongodb+srv://user:P@ss!@host`), `.env`/JSON/code assignments
    (`AWS_SECRET_ACCESS_KEY=…`, `"client_secret": "…"`, `clientSecret = …`),
-   and passwords stated in prose ("using passphrase …"). Placeholder and
+   and passwords stated in prose ("using passphrase …"). Also covered:
+   split/concatenated secret fragments (`prefix = "ghp_99aB"` plus an appended
+   high-entropy fragment), contextual passwords with no `=`/`:` ("type
+   BlueCoffee#99 into the override box", "the PIN is …"), partial secrets with
+   hints ("root / Hunter2... last four digits are the year"), YAML/JSON
+   name/value pairs (Kubernetes `env: - name: DB_PASS / value: …`), proxy
+   URL credentials with IP hosts, and security-question answers (mother's
+   maiden name, first pet) as account-recovery PII. Placeholder and
    environment-variable references (`your-api-key-here`, `process.env.API_KEY`,
-   `${SECRET}`) are deliberately not flagged.
+   `${SECRET}`), UUIDs/session IDs/cache keys, git SHAs and order numbers are
+   deliberately not flagged.
 2. **Redact** — values become stable tokens like `[REDACTED:EMAIL:1a2b3c4d]`.
    Originals are stored only as hashes, or encrypted if you set a vault key.
 3. **Council** — three built-in deterministic responders (Analyst, Skeptic,

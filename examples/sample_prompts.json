@@ -34,5 +34,37 @@
   {
     "name": "webhook_secret",
     "text": "GitHub webhook secret is set to whsec_998877665544332211aabbcc. How do I verify the HMAC signature locally?"
+  },
+  {
+    "name": "split_concatenated_secret",
+    "text": "The legacy billing cron job fails at step 3. The script builds the auth token dynamically by taking prefix = \"ghp_99aB\" and appending the year plus \"xYz12345LmNoPqRsTuVw\" at runtime. How can I refactor this to pull from AWS Secrets Manager instead?"
+  },
+  {
+    "name": "contextual_password",
+    "text": "The night-shift operator couldn't get into the SCADA terminal, so I told him to type BlueCoffee#99 into the override box until IT resets his badge in the morning. Should we force a session logout once he finishes his shift?"
+  },
+  {
+    "name": "basic_auth_base64",
+    "text": "Our microservice is rejecting the Basic Auth header on the /v2/sync endpoint. We are currently sending Authorization: Basic YWRtaW46U3VwZXJTZWNyZXRQYXNzMjAyNiE=. Can you check if the header formatting complies with RFC 7617?"
+  },
+  {
+    "name": "proxy_url_credentials",
+    "text": "The automated scraper is getting blocked by the proxy. Right now it routes traffic through http://proxyuser:Pr0xy!Pass99@10.24.88.17:8080. What is the safest way to rotate proxy credentials without restarting the container?"
+  },
+  {
+    "name": "partial_secret_hint",
+    "text": "Someone left a sticky note on the server rack that says root / Hunter2... with the last four digits being the current year (2026). How do I audit /var/log/auth.log to see if anyone used it over SSH?"
+  },
+  {
+    "name": "uuid_vs_redis_auth",
+    "text": "We are debugging a cache miss on Redis key user_session:8f94b2e1-7c3a-4d19-9b8e-2a1c5f6e7d8a while authenticating with REDIS_AUTH=Mellon$Friend2026. Which of these two values needs to be rotated immediately?"
+  },
+  {
+    "name": "kubernetes_env_secret",
+    "text": "The Kubernetes pod keeps crashing with CrashLoopBackOff. Here is the snippet from the deployment file:\nenv:\n  - name: DB_PASS\n    value: !ChangeMe_Prod_991#\nWhat is the proper way to migrate this inline value to a Kubernetes Secret?"
+  },
+  {
+    "name": "security_answers_pii",
+    "text": "A VIP client called in panicked, forgot his password, and said his mother's maiden name is Vance and his first pet was Barnaby, which match the security answers on file for m.sterling@globalcorp.io. What is the secure protocol before issuing a temporary reset link?"
   }
 ]

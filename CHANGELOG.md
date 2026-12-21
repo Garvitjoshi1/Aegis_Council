@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0 — 2026-12-21
+
+Detection round 2 from live testing (8 new cases, previously 3/8):
+
+- Split/concatenated secrets: quoted provider-prefix fragments
+  (`prefix = "ghp_99aB"`) and high-entropy quoted fragments in a
+  secret-assembly context (append/concat/token language) are redacted;
+  ordinary quoted strings in code are not flagged.
+- Contextual passwords with no `=` or `:`: "type BlueCoffee#99 into the
+  override box", "enter … in the login prompt", "the PIN is …",
+  "access code is …" — while "type your name into the box" and
+  "the password is incorrect" stay clean.
+- Partial secrets + hints: "root / Hunter2... last four digits are the
+  current year" flagged as `partial_credential`; fractions and and/or
+  are not.
+- YAML/JSON name/value pairs: Kubernetes `env: - name: DB_PASS` /
+  `value: !ChangeMe_Prod_991#` (and the JSON form) detected; `valueFrom`
+  secret references and plain `changeme` are not. `DB_PASS`-style keys
+  and short auth values (`REDIS_AUTH=Velvet!48`) now count.
+- UUID trap fixed explicitly: UUIDs, session IDs and cache keys
+  (`user_session:8f94b2e1-…`) are never flagged as secrets, while the
+  real `REDIS_AUTH=…` beside them is fully redacted.
+- Security-question answers (mother's maiden name, first pet, birth
+  city, …) flagged as account-recovery PII.
+- Proxy URL credentials with IP hosts/ports and symbol passwords
+  verified; a bare internal IP remains low severity only.
+- 59 tests passing; fresh random synthetic demo 20/20 across all
+  categories plus benign traps (UUIDs, git SHAs, order numbers).
+
 ## 0.2.0 — 2026-12-21
 
 Detection hardening from live testing:
