@@ -209,11 +209,18 @@ body.resizing { cursor: col-resize; user-select: none; }
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-soft);
 }
-.topbar-title { flex: 1; margin: 0; font-size: 15px; font-weight: 500; }
+.topbar-title { flex: 1; margin: 0; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.topbar-title .brand-mark { width: 19px; height: 19px; }
 .menu-btn { display: none; }
 
 /* ---------- empty state ---------- */
-.empty { text-align: center; padding: 12vh 8px 8px; }
+.empty { text-align: center; padding: 5vh 8px 8px; }
+.intro { width: min(440px, 86vw); margin: 0 auto 10px; aspect-ratio: 16 / 9;
+  overflow: hidden; opacity: 1;
+  transition: opacity 320ms ease, height 320ms ease, margin 320ms ease; }
+.intro video { display: block; width: 100%; height: 100%; object-fit: contain;
+  background: var(--bg); pointer-events: none; }
+.intro.gone { opacity: 0; height: 0; margin-bottom: 0; }
 .empty h1 { margin: 0 0 26px; font-size: clamp(26px, 4.5vw, 34px); font-weight: 500; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .chip {
@@ -485,6 +492,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro { transition: none; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;

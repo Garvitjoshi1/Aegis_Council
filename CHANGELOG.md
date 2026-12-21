@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0 — 2026-12-21
+
+Logo + intro animation (detector/API logic unchanged).
+
+- **Logo:** minimal shield outline holding three vertical bars — the
+  three council members, middle bar taller. Single-colour, no
+  gradients; SVG tile + transparent `currentColor` mark in `assets/`
+  and `static/`, PNG favicon (32px) and apple-touch icon (180px).
+  Shown in the sidebar brand, topbar, favicon, empty state and README.
+- **Intro:** short (~3.2s) self-hosted MP4 on the clean new-page state
+  only — shield draws itself, bars settle in, wordmark fades up, then
+  rests still. Dark and light variants (~18 KB each, muted, no loop,
+  poster fallback). Disappears (fade + collapse, video paused) when
+  the user clicks into the composer, starts typing, picks a sample, or
+  sends; replays on New chat. `prefers-reduced-motion` gets the static
+  final frame with no autoplay. Nothing about it is stored.
+
 ## 0.9.0 — 2026-12-21
 
 Direct input → output simplification (detector logic unchanged, API

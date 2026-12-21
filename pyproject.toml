@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-council"
-version = "0.9.0"
+version = "0.10.0"
 description = "Free, open-source LLM sensitive-data leakage prevention: deterministic redaction, multi-model consensus, rule-based governance, tamper-evident audit."
 readme = "README.md"
 license = { text = "MIT" }
@@ -26,7 +26,8 @@ aegis = "aegis.main:run"
 where = ["src"]
 
 [tool.setuptools.package-data]
-aegis = ["static/*.html", "static/*.css", "static/*.js"]
+aegis = ["static/*.html", "static/*.css", "static/*.js", "static/*.svg",
+         "static/*.png", "static/*.mp4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

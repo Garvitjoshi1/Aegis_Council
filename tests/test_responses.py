@@ -60,7 +60,7 @@ def test_ui_is_direct_with_plain_words_and_no_deliberation_dump():
     # plain action words; no version number next to the name
     assert "Hide secrets" in html and ">Send</button>" in html
     assert "Convene" not in html and "Scan &amp; redact" not in html
-    assert "topbar-version" not in html and "v0.9.0" not in html
+    assert "topbar-version" not in html and "v0.10.0" not in html
     # resizable sidebar handle
     assert 'role="separator"' in html and "sidebar-resize" in html
     assert "Liquid Glass" not in html
@@ -86,4 +86,19 @@ def test_ui_is_direct_with_plain_words_and_no_deliberation_dump():
 
 
 def test_health_reports_version_but_ui_does_not():
-    assert client.get("/api/v1/health").json()["version"] == "0.9.0"
+    assert client.get("/api/v1/health").json()["version"] == "0.10.0"
+
+
+def test_logo_and_intro_assets():
+    html = client.get("/").text
+    assert "/static/logo.svg" in html and "apple-touch-icon" in html
+    assert 'id="intro-video"' in html and "intro-dark.mp4" in html
+    for asset in ("logo.svg", "logo-mark.svg", "favicon-32.png",
+                  "apple-touch-icon.png", "intro-dark.mp4", "intro-light.mp4",
+                  "intro-dark-poster.png", "intro-light-poster.png"):
+        r = client.get("/static/" + asset)
+        assert r.status_code == 200 and len(r.content) > 200, asset
+    js = client.get("/static/app.js").text
+    # intro hides on composer click/typing/sample/send, returns on new chat
+    assert "hideIntro" in js and "showIntro" in js
+    assert "prefers-reduced-motion" in js

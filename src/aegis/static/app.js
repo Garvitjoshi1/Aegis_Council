@@ -55,20 +55,26 @@ function el(tag, className, text) {
 }
 
 function shieldMark() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 32 32");
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
   svg.setAttribute("class", "brand-mark");
   svg.setAttribute("aria-hidden", "true");
-  for (const d of [
-    "M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z",
-    "M11 16.5 L14.5 20 L21 12.5",
-  ]) {
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", d);
-    p.setAttribute("fill", "none");
-    p.setAttribute("stroke", "currentColor");
-    p.setAttribute("stroke-width", "2");
-    svg.appendChild(p);
+  svg.setAttribute("focusable", "false");
+  const shield = document.createElementNS(NS, "path");
+  shield.setAttribute("d",
+    "M32 5 L53 13.5 V31 C53 45.5 44 53.5 32 59 C20 53.5 11 45.5 11 31 V13.5 Z");
+  shield.setAttribute("fill", "none");
+  shield.setAttribute("stroke", "currentColor");
+  shield.setAttribute("stroke-width", "4");
+  shield.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(shield);
+  for (const [x, y, h] of [[20.8, 26, 15], [29.8, 20, 21], [38.8, 26, 15]]) {
+    const bar = document.createElementNS(NS, "rect");
+    bar.setAttribute("x", x); bar.setAttribute("y", y);
+    bar.setAttribute("width", "4.4"); bar.setAttribute("height", h);
+    bar.setAttribute("rx", "2.2"); bar.setAttribute("fill", "currentColor");
+    svg.appendChild(bar);
   }
   return svg;
 }
@@ -138,6 +144,7 @@ function applyTheme() {
   const dark = prefs.theme === "dark" ||
     (prefs.theme === "system" && darkQuery.matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  syncIntro();
 }
 darkQuery.addEventListener("change", applyTheme);
 
@@ -148,6 +155,44 @@ $("theme-toggle").addEventListener("click", () => {
   savePrefs();
   syncSettingsUI();
 });
+
+/* ---------- intro animation (clean new page only) ----------
+   Short self-hosted video: the shield draws itself, the three council
+   bars settle in, the wordmark fades up, then it rests still. It shows
+   only on the empty state and disappears the moment the user clicks
+   into the composer, starts typing, picks a sample, or sends. Nothing
+   about it is stored — it simply plays on each clean page / New chat.
+   Reduced-motion users get the static poster frame, no autoplay. */
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let introGone = false;
+function syncIntro() {
+  const video = $("intro-video");
+  if (!video) return;
+  const theme = document.documentElement.getAttribute("data-theme") === "light"
+    ? "light" : "dark";
+  const src = "/static/intro-" + theme + ".mp4";
+  if (!video.src.endsWith(src)) {
+    video.poster = "/static/intro-" + theme + "-poster.png";
+    video.src = src;
+  }
+  if (introGone || $("empty-state").hidden) { video.pause(); return; }
+  if (reducedMotion.matches) { video.pause(); video.load(); return; }
+  video.currentTime = 0;
+  const play = video.play();
+  if (play) play.catch(() => { /* autoplay refused: poster stays */ });
+}
+function hideIntro() {
+  if (introGone) return;
+  introGone = true;
+  $("intro").classList.add("gone");
+  $("intro-video").pause();
+}
+function showIntro() {
+  introGone = false;
+  $("intro").classList.remove("gone");
+  syncIntro();
+}
+reducedMotion.addEventListener("change", syncIntro);
 
 /* ---------- display name / guest ---------- */
 function applyDisplayName() {
@@ -355,7 +400,8 @@ function updateComposer() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 200) + "px";
 }
-input.addEventListener("input", updateComposer);
+input.addEventListener("input", () => { hideIntro(); updateComposer(); });
+input.addEventListener("pointerdown", hideIntro);
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -368,6 +414,7 @@ $("composer").addEventListener("submit", (e) => {
 });
 
 function fillComposer(text) {
+  hideIntro();
   input.value = text;
   updateComposer();
   setSidebar(false);
@@ -416,6 +463,7 @@ $("new-chat").addEventListener("click", () => {
   transcript = [];
   $("messages").replaceChildren();
   $("empty-state").hidden = false;
+  showIntro();
   try { localStorage.removeItem(CHAT_KEY); } catch (e) { /* ignore */ }
   setSidebar(false);
   input.focus();
@@ -743,6 +791,7 @@ function renderTurn(turn) {
 let busy = false;
 
 async function submit(action) {
+  hideIntro();
   if (busy) return;
   const raw = input.value.trim();
   if (!raw) {
@@ -842,5 +891,6 @@ applyDisplayName();
 syncSettingsUI();
 showConsentIfNeeded();
 restoreChat();
+if (transcript.length) hideIntro(); else syncIntro();
 updateComposer();
 loadStatus();

@@ -6,7 +6,9 @@
 <title>Aegis Council — redact before any model sees it</title>
 <meta name="description" content="Free, open-source LLM sensitive-data leakage prevention. Paste a prompt; sensitive data is scanned and redacted before any model sees it, then a council answers on the redacted text.">
 <link rel="stylesheet" href="/static/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131314'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23e8e8e8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip" href="#composer-input">Skip to the composer</a>
@@ -16,7 +18,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Sidebar">
     <div class="side-head">
       <span class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5 L14.5 20 L21 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 5 L53 13.5 V31 C53 45.5 44 53.5 32 59 C20 53.5 11 45.5 11 31 V13.5 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><g fill="currentColor"><rect x="20.8" y="26" width="4.4" height="15" rx="2.2"/><rect x="29.8" y="20" width="4.4" height="21" rx="2.2"/><rect x="38.8" y="26" width="4.4" height="15" rx="2.2"/></g></svg>
         <span>Aegis Council</span>
       </span>
       <button type="button" class="icon-btn side-close" id="sidebar-close" aria-label="Close sidebar">
@@ -66,7 +68,7 @@
       <button type="button" class="icon-btn menu-btn" id="sidebar-open" aria-label="Open sidebar" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <p class="topbar-title">Aegis Council</p>
+      <p class="topbar-title"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 5 L53 13.5 V31 C53 45.5 44 53.5 32 59 C20 53.5 11 45.5 11 31 V13.5 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><g fill="currentColor"><rect x="20.8" y="26" width="4.4" height="15" rx="2.2"/><rect x="29.8" y="20" width="4.4" height="21" rx="2.2"/><rect x="38.8" y="26" width="4.4" height="15" rx="2.2"/></g></svg><span>Aegis Council</span></p>
       <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle light theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5 A8.5 8.5 0 1 1 9.5 4 A7 7 0 0 0 20 14.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       </button>
@@ -75,6 +77,12 @@
     <main class="thread-wrap" id="thread-wrap">
       <div class="thread" id="thread">
         <section class="empty" id="empty-state" aria-labelledby="empty-h">
+          <div class="intro" id="intro" aria-hidden="true">
+            <video id="intro-video" muted playsinline preload="auto"
+              poster="/static/intro-dark-poster.png" tabindex="-1">
+              <source src="/static/intro-dark.mp4" type="video/mp4">
+            </video>
+          </div>
           <h1 id="empty-h">What should the council check?</h1>
           <div class="chips" id="suggestion-chips" role="group" aria-label="Try a sample"></div>
         </section>

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" alt="Aegis Council logo" width="96" height="96"></p>
+
 # Aegis Council
 
 **Free, open-source protection against sensitive-data leakage to LLMs.**
@@ -24,6 +26,17 @@ used only where elements genuinely float over scrolling text (sticky
 header, menu, dialogs, consent banner). A matte light theme is available
 in Settings (dark / light / system); dark is the default. Motion is a
 quiet 180ms ease, disabled under `prefers-reduced-motion`.
+
+The logo is a shield (the aegis) holding three bars — the three council
+members, the middle one standing taller as the synthesizer. It is a
+single-colour mark: white on dark, dark on light, crisp from a 16px
+favicon up. Source files live in `assets/` (`logo.svg` tile,
+`logo-mark.svg` transparent `currentColor` mark, PNG sizes, and the
+intro videos). On a clean new page a short intro plays once — the
+shield draws itself, the bars settle in, the wordmark fades up — and
+it disappears as soon as you click into the composer or start typing.
+It is a small self-hosted MP4 (dark and light variants, ~18 KB each),
+muted, no loop; reduced-motion visitors see the static final frame.
 
 Type or paste a prompt and press **Send** — or toggle **Hide secrets**
 first to get just the safe text back, with no answer. Your prompt is
