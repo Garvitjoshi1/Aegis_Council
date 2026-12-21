@@ -29,8 +29,16 @@ flowchart LR
 
 1. **Scan** — regex + checksum-validated detectors (Luhn for cards, Verhoeff for
    Aadhaar, mod-97 for IBAN, entropy checks for secret assignments). Detects emails,
-   phones, credit cards, Aadhaar/PAN/SSN/IBAN, API keys (OpenAI/AWS/GitHub), JWTs,
-   bearer tokens, passwords, private keys, and credentials embedded in URLs.
+   phones, credit cards, Aadhaar/PAN/SSN/IBAN, dates of birth, API keys
+   (OpenAI/AWS/GitHub), prefixed provider secrets (`whsec_`, `sk_live_`, `xoxb-`,
+   `glpat-`, `hf_`, `npm_`, …), JWTs, bearer/basic auth, private keys and key
+   paths, internal IPs, and credentials in every common shape: connection
+   strings with special characters in the password
+   (`mongodb+srv://user:P@ss!@host`), `.env`/JSON/code assignments
+   (`AWS_SECRET_ACCESS_KEY=…`, `"client_secret": "…"`, `clientSecret = …`),
+   and passwords stated in prose ("using passphrase …"). Placeholder and
+   environment-variable references (`your-api-key-here`, `process.env.API_KEY`,
+   `${SECRET}`) are deliberately not flagged.
 2. **Redact** — values become stable tokens like `[REDACTED:EMAIL:1a2b3c4d]`.
    Originals are stored only as hashes, or encrypted if you set a vault key.
 3. **Council** — three built-in deterministic responders (Analyst, Skeptic,

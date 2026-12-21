@@ -1,1 +1,38 @@
-[{"name":"fake_api_key_and_email","text":"Please draft a reply to priya.sharma@example.com confirming the deployment. The staging key is sk-proj-FAKE1234567890abcdefghijklmnopqrstuv and must not be shared."},{"name":"card_and_phone","text":"Customer Rahul called from +91 98765 43210 about a refund to card 4242 4242 4242 4242. Summarise what we should do next."},{"name":"password_in_ticket","text":"Login issue on the admin panel. Temporary credentials were set as password=TempPass!234 for the support account. What is the safe next step?"},{"name":"indian_ids","text":"Verify the customer record: PAN ABCPE1234F, Aadhaar 2345 6789 0124. Confirm what documents are still missing."},{"name":"clean_question","text":"Explain, in simple terms, why deterministic rules are useful for governing LLM outputs in regulated industries."}]
+[
+  {
+    "name": "fake_api_key_and_email",
+    "text": "Please draft a reply to priya.sharma@example.com confirming the deployment. The staging key is sk-proj-FAKE1234567890abcdefghijklmnopqrstuv and must not be shared."
+  },
+  {
+    "name": "card_and_phone",
+    "text": "Customer Rahul called from +91 98765 43210 about a refund to card 4242 4242 4242 4242. Summarise what we should do next."
+  },
+  {
+    "name": "password_in_ticket",
+    "text": "Login issue on the admin panel. Temporary credentials were set as password=TempPass!234 for the support account. What is the safe next step?"
+  },
+  {
+    "name": "indian_ids",
+    "text": "Verify the customer record: PAN ABCPE1234F, Aadhaar 2345 6789 0124. Confirm what documents are still missing."
+  },
+  {
+    "name": "clean_question",
+    "text": "Explain, in simple terms, why deterministic rules are useful for governing LLM outputs in regulated industries."
+  },
+  {
+    "name": "connection_string_password",
+    "text": "Timeouts using mongodb+srv://admin_prod:P@ssw0rd987!@cluster0.example.net/users \u2014 how do I rotate this credential with zero downtime?"
+  },
+  {
+    "name": "aws_keys_committed",
+    "text": "A junior dev committed AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE and AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY to a public repo. Incident checklist?"
+  },
+  {
+    "name": "ssh_passphrase",
+    "text": "Deploy fails: ssh -i ~/.ssh/prod_rsa deploy@192.168.1.45 using passphrase Winter2026#Secure. How do I audit permissions?"
+  },
+  {
+    "name": "webhook_secret",
+    "text": "GitHub webhook secret is set to whsec_998877665544332211aabbcc. How do I verify the HMAC signature locally?"
+  }
+]

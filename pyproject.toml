@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-council"
-version = "0.1.0"
+version = "0.2.0"
 description = "Free, open-source LLM sensitive-data leakage prevention: deterministic redaction, multi-model consensus, rule-based governance, tamper-evident audit."
 readme = "README.md"
 license = { text = "MIT" }
