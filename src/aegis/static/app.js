@@ -75,7 +75,7 @@ function shieldMark() {
 /* ---------- preferences + consent (conditional storage) ---------- */
 const prefs = {
   consent: null,        // null | "accept" | "essential"
-  theme: "dark",        // dark (Liquid Glass flagship) | light | system
+  theme: "dark",        // dark (matte, default) | light | system
   displayName: "",
   remember: false,
 };
@@ -144,7 +144,7 @@ $("theme-toggle").addEventListener("click", () => {
 /* ---------- display name / guest ---------- */
 function applyDisplayName() {
   const name = prefs.displayName.trim();
-  $("guest-name").textContent = name || "Guest session";
+  $("guest-name").textContent = name || "Hello";
   document.querySelector(".guest-avatar").textContent =
     (name || "G").charAt(0).toUpperCase();
 }
@@ -176,6 +176,25 @@ function openDialog(name) {
   const d = dialogs[name];
   if (d && !d.open) d.showModal();
 }
+/* ---------- gear menu (settings / terms / privacy / github) ---------- */
+function setMenu(open) {
+  $("side-menu").hidden = !open;
+  $("menu-btn").setAttribute("aria-expanded", String(open));
+}
+$("menu-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenu($("side-menu").hidden);
+});
+document.addEventListener("click", (e) => {
+  if (!$("side-menu").hidden && !$("side-menu").contains(e.target)) setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setMenu(false);
+});
+for (const item of document.querySelectorAll("#side-menu .menu-item")) {
+  item.addEventListener("click", () => setMenu(false));
+}
+
 $("open-settings").addEventListener("click", () => openDialog("settings"));
 $("open-terms").addEventListener("click", () => openDialog("terms"));
 $("open-privacy").addEventListener("click", () => openDialog("privacy"));
@@ -250,18 +269,25 @@ async function loadStatus() {
     if (!r.ok) throw new Error(String(r.status));
     const d = await r.json();
     $("status-dot").classList.add("ok");
-    $("service-status").textContent =
-      "Operational" + ((d.council_members || []).length
-        ? " · " + d.council_members.join(" · ") : "");
+    $("service-status").textContent = "Operational";
     $("topbar-version").textContent = "v" + d.version;
   } catch (e) {
-    $("service-status").textContent = "Service unreachable";
+    $("service-status").textContent = "Unreachable";
   }
 }
 
 /* ---------- composer ---------- */
 const input = $("composer-input");
-let lastAction = "council";  // Enter uses the last chosen action
+let mode = "council";  // "council" | "scan" — the pill toggles scan-only
+function setMode(next) {
+  mode = next;
+  $("btn-scan").setAttribute("aria-pressed", String(mode === "scan"));
+  $("btn-council").textContent = mode === "scan" ? "Scan" : "Convene";
+}
+$("btn-scan").addEventListener("click", () => {
+  setMode(mode === "scan" ? "council" : "scan");
+  input.focus();
+});
 
 function updateComposer() {
   const n = input.value.length;
@@ -274,10 +300,13 @@ input.addEventListener("input", updateComposer);
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
-    submit(lastAction);
+    submit(mode);
   }
 });
-$("composer").addEventListener("submit", (e) => e.preventDefault());
+$("composer").addEventListener("submit", (e) => {
+  e.preventDefault();
+  submit(mode);
+});
 
 function fillComposer(text) {
   input.value = text;
@@ -365,7 +394,7 @@ function lockMark() {
   return svg;
 }
 
-/* Redacted tokens render as frosted glass pills. The tooltip names only
+/* Redacted tokens render as calm inline pills. The tooltip names only
    what kind of value was hidden and its severity — never the value. */
 function tokenPill(token, finding) {
   const type = finding ? finding.type
@@ -373,7 +402,7 @@ function tokenPill(token, finding) {
   const severity = finding ? finding.severity : "medium";
   const label = "Hidden: " + String(type).replace(/_/g, " ").toLowerCase() +
     " · " + severity + " severity";
-  const pill = el("span", "token-pill pill-" + severity);
+  const pill = el("span", "token-pill");
   pill.tabIndex = 0;
   pill.setAttribute("role", "img");
   pill.setAttribute("aria-label", label);
@@ -433,9 +462,13 @@ function findingsList(findings) {
   const ul = el("ul", "findings");
   for (const f of findings) {
     const li = el("li", "finding");
-    li.appendChild(el("span", "sev sev-" + f.severity, f.severity));
+    const dot = el("span", "sev-dot sev-" + f.severity);
+    dot.setAttribute("aria-hidden", "true");
+    li.appendChild(dot);
     li.appendChild(document.createTextNode(
-      f.type + " · " + Math.round(f.confidence * 100) + "%"));
+      String(f.type).replace(/_/g, " ").toLowerCase()));
+    li.appendChild(el("span", "sev-word",
+      f.severity + " · " + Math.round(f.confidence * 100) + "%"));
     ul.appendChild(li);
   }
   return ul;
@@ -447,7 +480,7 @@ function chevron() {
   svg.setAttribute("class", "chev");
   svg.setAttribute("aria-hidden", "true");
   const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  p.setAttribute("d", "M6 9.5 L12 15.5 L18 9.5");
+  p.setAttribute("d", "M9.5 6 L15.5 12 L9.5 18");
   p.setAttribute("fill", "none");
   p.setAttribute("stroke", "currentColor");
   p.setAttribute("stroke-width", "2");
@@ -457,116 +490,193 @@ function chevron() {
   return svg;
 }
 
-function memberAvatar(member, index) {
-  const initials = String(member || "?").slice(0, 2);
-  const a = el("span", "avatar avatar-" + (index % 3), initials);
-  a.setAttribute("aria-hidden", "true");
-  return a;
+let disclosureSeq = 0;
+/* One quiet disclosure row; the panel holds everything secondary. */
+function disclosure(label, build) {
+  const wrap = el("div", "disclosure");
+  const panelId = "disclosure-" + (++disclosureSeq);
+  const btn = el("button", "disclosure-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", panelId);
+  btn.appendChild(chevron());
+  btn.appendChild(document.createTextNode(label));
+  const panel = el("div", "disclosure-panel");
+  panel.id = panelId;
+  panel.hidden = true;
+  build(panel);
+  btn.addEventListener("click", () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  wrap.append(btn, panel);
+  return wrap;
 }
 
-/* Collapsible glass accordion. `lead` is an optional node (avatar stack)
-   shown before the title; body content is built into a padded container. */
-function fold(title, build, options) {
-  const opts = options || {};
-  const d = el("details", "fold");
-  if (opts.open) d.open = true;
-  const summary = el("summary");
-  if (opts.lead) summary.appendChild(opts.lead);
-  summary.appendChild(el("span", "fold-title", title));
-  summary.appendChild(chevron());
-  d.appendChild(summary);
-  const body = el("div", "fold-body");
-  build(body);
-  d.appendChild(body);
-  return d;
+/* Render plain answer text as calm paragraphs and lists (textContent only,
+   redacted tokens become pills). */
+function answerBody(text, findings) {
+  const wrap = el("div", "final-answer");
+  let list = null;
+  const flush = () => { list = null; };
+  for (const rawLine of String(text || "").split("\n")) {
+    const line = rawLine.trim();
+    if (!line) { flush(); continue; }
+    const bullet = line.match(/^[-*]\s+(.*)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      const tag = numbered ? "ol" : "ul";
+      if (!list || list.tagName !== tag.toUpperCase()) {
+        list = el(tag);
+        wrap.appendChild(list);
+      }
+      const li = el("li");
+      li.appendChild(highlighted((bullet || numbered)[1], findings));
+      list.appendChild(li);
+      continue;
+    }
+    flush();
+    const para = el("p", /^subject:/i.test(line) ? "subject" : "");
+    para.appendChild(highlighted(line, findings));
+    wrap.appendChild(para);
+  }
+  return wrap;
+}
+
+function verdictSummary(data, isCouncil) {
+  const frag = document.createDocumentFragment();
+  const line = el("p", "verdict-line");
+  line.appendChild(el("span", "decision", data.decision));
+  let facts = " · risk " + data.risk_level + " · " + data.finding_count +
+    (data.finding_count === 1 ? " finding" : " findings");
+  if (isCouncil && data.consensus && data.consensus.agreement_score !== null) {
+    facts += " · council agreement " +
+      Math.round(data.consensus.agreement_score * 100) + "%";
+  }
+  line.appendChild(document.createTextNode(facts));
+  frag.appendChild(line);
+  if (data.reasons && data.reasons.length) {
+    const ul = el("ul", "reasons");
+    for (const r of data.reasons) ul.appendChild(el("li", "", r));
+    frag.appendChild(ul);
+  }
+  frag.appendChild(findingsList(data.findings));
+  return frag;
+}
+
+function verifiedBadge(data) {
+  const wrap = el("span");
+  const btn = el("button", "verified");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  btn.title = "Audit entry hash and verdict signature";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "M12 3 L19 5.8 V11.5 C19 16.4 16.1 19.6 12 21 C7.9 19.6 5 16.4 5 11.5 V5.8 Z M9 11.8 L11.2 14 L15.2 9.6");
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "1.8");
+  p.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(p);
+  btn.appendChild(svg);
+  btn.appendChild(document.createTextNode("Verified"));
+  const detail = el("div", "audit-detail");
+  detail.hidden = true;
+  const hashLine = el("p", "Audit entry ");
+  hashLine.appendChild(el("code", "", data.audit_entry_hash || ""));
+  const sigLine = el("p", "Verdict signature ");
+  sigLine.appendChild(el("code", "", data.verdict_signature || ""));
+  detail.append(hashLine, sigLine);
+  btn.addEventListener("click", async () => {
+    const open = detail.hidden;
+    detail.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      try {
+        await navigator.clipboard.writeText(
+          "Audit entry " + data.audit_entry_hash +
+          "\nVerdict signature " + data.verdict_signature);
+        announce("Audit hash and signature copied.");
+      } catch (e) { /* detail panel still shows them */ }
+    }
+  });
+  wrap.append(btn, detail);
+  return wrap;
 }
 
 function assistantMessage(turn) {
   const data = turn.result;
   const isCouncil = turn.action === "council";
   const wrap = el("div", "msg msg-assistant");
-  const canvas = el("div", "canvas");
-  wrap.appendChild(canvas);
   const who = el("p", "who");
   who.appendChild(shieldMark());
   who.appendChild(document.createTextNode("Aegis Council"));
-  canvas.appendChild(who);
-
-  const verdict = el("p", "verdict");
-  verdict.appendChild(el("span", "verdict-chip verdict-" + data.decision, data.decision));
-  let facts = "Risk " + data.risk_level + " · " + data.finding_count +
-    (data.finding_count === 1 ? " finding" : " findings");
-  if (isCouncil && data.consensus && data.consensus.agreement_score !== null) {
-    facts += " · council agreement " +
-      Math.round(data.consensus.agreement_score * 100) + "%";
-  }
-  verdict.appendChild(el("span", "verdict-facts", facts));
-  canvas.appendChild(verdict);
-
-  if (data.reasons && data.reasons.length) {
-    const ul = el("ul", "reasons");
-    for (const r of data.reasons) ul.appendChild(el("li", "", r));
-    canvas.appendChild(ul);
-  }
-
-  canvas.appendChild(findingsList(data.findings));
+  wrap.appendChild(who);
 
   const redacted = isCouncil ? data.redacted_prompt : data.redacted_text;
-  canvas.appendChild(fold("Redacted text — all a model ever sees", (body) => {
-    const head = el("div", "block-head");
-    head.appendChild(el("span", "micro", "Safe to paste into any model"));
-    head.appendChild(copyButton(() => redacted));
-    body.appendChild(head);
-    const pre = el("pre", "mono-block");
-    pre.appendChild(highlighted(redacted, data.findings));
-    body.appendChild(pre);
-  }, { open: true }));
+  const hidden = data.finding_count === 1 ? "1 item redacted"
+    : data.finding_count + " items redacted";
 
   if (isCouncil) {
-    const stack = el("span", "avatar-stack");
-    (data.answers || []).forEach((a, i) => stack.appendChild(memberAvatar(a.member, i)));
-    canvas.appendChild(fold("Council answers (on redacted text only)", (body) => {
-      (data.answers || []).forEach((a, i) => {
-        const card = el("article", "member");
-        const head = el("div", "member-head");
-        head.appendChild(memberAvatar(a.member, i));
-        const names = el("div");
-        names.appendChild(el("h4", "", a.member));
-        names.appendChild(el("p", "provider", a.provider));
-        head.appendChild(names);
-        card.appendChild(head);
-        card.appendChild(el("p", "",
-          a.error ? "Unavailable: " + a.error : a.answer));
-        body.appendChild(card);
-      });
-    }, { lead: stack }));
-    canvas.appendChild(fold("Consensus and disputed claims", (body) => {
-      const mk = (title, claims) => {
-        body.appendChild(el("h4", "", title));
-        const ul = el("ul", "claims");
-        if (!claims || claims.length === 0) {
-          ul.appendChild(el("li", "none", "None."));
-        } else {
-          for (const c of claims) ul.appendChild(el("li", "", c));
+    const agents = (data.answers || []).length;
+    wrap.appendChild(disclosure(
+      "Reviewed by Council (" + agents + " agents · " + hidden + ")",
+      (panel) => {
+        panel.appendChild(verdictSummary(data, true));
+        panel.appendChild(el("h4", "", "Agent notes"));
+        for (const a of data.answers || []) {
+          const card = el("article", "member");
+          const head = el("h4", "", a.member + " ");
+          head.appendChild(el("span", "provider", "· " + a.provider));
+          card.appendChild(head);
+          card.appendChild(el("p", "",
+            a.error ? "Unavailable: " + a.error : a.answer));
+          panel.appendChild(card);
         }
-        body.appendChild(ul);
-      };
-      mk("Consensus claims", data.consensus && data.consensus.consensus_claims);
-      mk("Disputed claims", data.consensus && data.consensus.disputed_claims);
-    }));
-
-    const fHead = el("div", "block-head");
-    fHead.appendChild(el("h3", "", "Final answer"));
-    fHead.appendChild(copyButton(() => data.final_answer || ""));
-    canvas.appendChild(fHead);
-    canvas.appendChild(el("div", "final-canvas",
-      data.final_answer || "(withheld by governance)"));
-    if (data.audit_entry_hash) {
-      canvas.appendChild(el("p", "hash-line",
-        "Audit entry " + data.audit_entry_hash +
-        " · verdict signature " + data.verdict_signature));
-    }
+        const mk = (title, claims) => {
+          panel.appendChild(el("h4", "", title));
+          const ul = el("ul", "claims");
+          if (!claims || claims.length === 0) {
+            ul.appendChild(el("li", "none", "None."));
+          } else {
+            for (const c of claims) ul.appendChild(el("li", "", c));
+          }
+          panel.appendChild(ul);
+        };
+        mk("Consensus claims", data.consensus && data.consensus.consensus_claims);
+        mk("Disputed claims", data.consensus && data.consensus.disputed_claims);
+        panel.appendChild(el("h4", "", "Redacted text — all a model ever sees"));
+        const pre = el("div", "redacted-block");
+        pre.appendChild(highlighted(redacted, data.findings));
+        panel.appendChild(pre);
+      }));
+    wrap.appendChild(answerBody(
+      data.final_answer || "The council's answer was withheld by governance.",
+      data.findings));
+  } else {
+    wrap.appendChild(disclosure(
+      "Scan complete · " + hidden,
+      (panel) => panel.appendChild(verdictSummary(data, false))));
+    const head = el("div", "block-head");
+    head.appendChild(el("span", "", "Redacted text — safe to paste into any model"));
+    head.appendChild(copyButton(() => redacted));
+    wrap.appendChild(head);
+    const block = el("div", "redacted-block");
+    block.appendChild(highlighted(redacted, data.findings));
+    wrap.appendChild(block);
   }
+
+  const foot = el("div", "msg-foot");
+  if (isCouncil && data.final_answer) {
+    foot.appendChild(copyButton(() => data.final_answer));
+  }
+  if (isCouncil && data.audit_entry_hash) {
+    foot.appendChild(verifiedBadge(data));
+  }
+  if (foot.childNodes.length) wrap.appendChild(foot);
   return wrap;
 }
 
@@ -589,7 +699,6 @@ async function submit(action) {
     input.focus();
     return;
   }
-  lastAction = action;
   busy = true;
   $("btn-council").disabled = true;
   $("btn-scan").disabled = true;
@@ -605,7 +714,7 @@ async function submit(action) {
   messages.appendChild(pendingUser);
 
   const pendingAssistant = el("div", "msg msg-assistant");
-  const pendingCanvas = el("div", "canvas deliberating");
+  const pendingCanvas = el("div");
   const who = el("p", "who");
   who.appendChild(shieldMark());
   who.appendChild(document.createTextNode("Aegis Council"));
@@ -617,7 +726,7 @@ async function submit(action) {
   dots.append(el("span"), el("span"), el("span"));
   typing.appendChild(dots);
   typing.appendChild(el("span", "",
-    action === "council" ? "Council deliberating…" : "Scanning…"));
+    action === "council" ? "Council is reviewing…" : "Scanning…"));
   pendingCanvas.appendChild(typing);
   pendingAssistant.appendChild(pendingCanvas);
   messages.appendChild(pendingAssistant);
@@ -665,7 +774,6 @@ async function submit(action) {
       submit(action);
     });
     box.appendChild(retry);
-    pendingCanvas.classList.remove("deliberating");
     pendingCanvas.replaceChildren(who, box);
     announce("Error: " + e.message);
   } finally {
@@ -677,8 +785,7 @@ async function submit(action) {
   }
 }
 
-$("btn-council").addEventListener("click", () => submit("council"));
-$("btn-scan").addEventListener("click", () => submit("scan"));
+/* Send button is the form submit; the scan pill only toggles the mode. */
 
 /* ---------- init ---------- */
 loadPrefs();

@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.8.0 — 2026-12-21
+
+Calm flagship refactor: matte UI and natural chat answers (detector logic
+unchanged, API shapes backward-compatible):
+
+- Response output: the built-in council no longer parrots the prompt back
+  with "Based on the material provided… cannot and should not be
+  reconstructed" boilerplate. Responders are intent-aware and answer the
+  request directly using redacted placeholders — drafting emails, giving
+  credential-rotation / incident / migration steps, debugging guidance,
+  summaries and explanations — deterministically and offline, with at most
+  one short security line when something was redacted. Analyst/Skeptic
+  return concise review notes sharing the answer's key points verbatim, so
+  consensus agreement stays meaningful (0.44–0.62 across the 17 samples).
+  The final answer is the Synthesizer's direct answer, not stitched
+  consensus claims.
+- Chat UI: council deliberation collapses into one quiet disclosure row
+  ("Reviewed by Council (3 agents · N items redacted)", aria-expanded)
+  holding verdict, findings, agent notes, consensus/disputed claims and
+  redacted text; scan-only gets a matching "Scan complete" row. Raw audit
+  hashes are gone from the message — a small Verified badge copies and
+  reveals the entry hash + verdict signature on click.
+- Visual design: Liquid Glass removed. Uniform matte dark canvas
+  (`#131314`), flat sidebar (`#0E0E0F`, 252px), hairline
+  `rgba(255,255,255,0.06)` borders, solid surfaces; blur only on floating
+  elements (sticky header, menu, dialogs, consent). Unified composer card
+  (`#1E1F20`, 24px radius) with an in-box toolbar — Scan & redact only
+  mode pill on the left, character count and a single white Convene/Send
+  pill on the right; one short placeholder, no duplicated helper text.
+  Empty state is just the headline and four sample chips. Sidebar keeps
+  New chat, single-line samples, and a minimal user row ("Hello · No
+  account needed") with a gear menu for Settings/Terms/Privacy/GitHub;
+  the status card and disclaimer box are gone. Sentence case everywhere;
+  severity is a quiet dot plus muted word. Matte light theme preserved.
+- Accessibility: WCAG contrast computed for every text pair — dark body
+  15.15:1, muted 8.86:1, faint 6.60:1 (worst pair 5.04:1 on the user
+  bubble), send button 15.15:1, token pill 7.29:1; light body 17.04:1,
+  muted 8.45:1, faint 6.39:1 (worst pair 5.60:1), pill 6.83:1. All clear
+  the 4.5:1 AA bar. 15–16px body, 1.6 line-height, 720px measure, >=44px
+  targets, visible focus, aria-live, single h1, responsive 360–1440px
+  with a mobile sidebar drawer.
+- Security posture unchanged: strict same-origin CSP, no inline
+  script/style, zero innerHTML, security headers on every response,
+  consent-gated storage of redacted text only.
+
 ## 0.7.0 — 2026-12-21
 
 Web UI redesigned to a Gemini-inspired "Liquid Glass" aesthetic (detector/API

@@ -60,7 +60,11 @@ class AegisPipeline:
             verdict = governance.govern_output(
                 output_findings, result, s.consensus_threshold, input_verdict)
             if verdict.decision != "block":
-                final_answer = (
+                # Prefer the Synthesizer's direct answer; consensus claims
+                # are a fallback, not something to stitch into prose.
+                synth = next((a["answer"] for a in answers
+                              if a["member"] == "Synthesizer" and a["answer"]), None)
+                final_answer = synth or (
                     " ".join(result.consensus_claims) if result.consensus_claims
                     else (ok_answers[0] if ok_answers else None))
                 if final_answer:

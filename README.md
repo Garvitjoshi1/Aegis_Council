@@ -16,28 +16,31 @@ self-host it, build on it.
 
 ## Web UI
 
-The web UI is a Gemini-inspired "Liquid Glass" chat interface: a deep
-obsidian base (`#0B0D12`) with diffused indigo/sapphire/violet ambient
-glows, and translucent glass surfaces throughout — sidebar rail, floating
-pill composer, user bubble, council reading canvas — using
-`backdrop-filter: blur(24px) saturate(160%)`, 1px gradient specular edges
-and an inner top highlight. Accents are electric blue (`#60A5FA`), iris
-violet (`#A78BFA`) and champagne gold (`#FBBF24`), used selectively for
-primary actions and active states. Dark is the flagship default; a frosted
-light variant of the same glass system is available in Settings (dark /
-light / system). Motion is 200ms `cubic-bezier(0.2, 0.8, 0.2, 1)` with an
-aurora shimmer while the council deliberates, all disabled under
-`prefers-reduced-motion`.
+The web UI is a calm, matte chat interface in the restraint of Claude,
+Gemini and ChatGPT: a uniform dark canvas (`#131314`), a flat darker
+sidebar (`#0E0E0F`, 252px), hairline borders, solid neutral surfaces and
+generous empty space. No gradients, glows or heavy blur — backdrop blur is
+used only where elements genuinely float over scrolling text (sticky
+header, menu, dialogs, consent banner). A matte light theme is available
+in Settings (dark / light / system); dark is the default. Motion is a
+quiet 180ms ease, disabled under `prefers-reduced-motion`.
 
-Paste a prompt and choose **Convene the council** (full run) or **Scan &
-redact only**. Your message is never rendered raw — a neutral "Scanning…"
-placeholder is replaced by the redacted text returned by the API, with each
-redacted token shown as a severity-tinted frosted pill (lock icon; hover or
-focus names what kind of value was hidden, never the value). The reply
-shows the governance verdict, findings with severity chips, and collapsible
-glass accordions for the redacted text, council answers (with member
-avatars) and consensus/disputed claims, plus the final answer on a spacious
-reading canvas.
+Paste a prompt into the unified composer and press **Convene** — or toggle
+**Scan & redact only** first for a scan with no council answers. Your
+message is never rendered raw: a neutral "Scanning…" placeholder is
+replaced by the redacted text returned by the API, with each redacted
+token shown as a calm inline pill (lock icon; hover or focus names what
+kind of value was hidden, never the value).
+
+The reply leads with a single quiet disclosure row — "Reviewed by Council
+(3 agents · N items redacted)" — which expands to the verdict, findings,
+concise agent notes, consensus/disputed claims and the redacted text. By
+default you see only the clean final answer: the built-in council answers
+the request itself (drafting the email, giving the rotation steps,
+explaining the concept) using the redacted placeholders, deterministically
+and offline. Audit hashes hide behind a small **Verified** badge in the
+message footer; clicking it copies and reveals the entry hash and verdict
+signature.
 
 There is deliberately **no account or login**: the demo is free for everyone,
 and not storing credentials is the safest option for a security tool. A guest
@@ -49,13 +52,13 @@ writes nothing to local storage until you choose; "Essential only" stores
 just that choice), theme and display-name preferences, and an off-by-default
 "Remember conversation on this device" toggle that, when enabled, saves only
 the *redacted* transcript in your browser — raw prompts are never stored.
-Terms & Conditions and a Privacy notice are linked from the sidebar and
-consent banner. The UI names Inter/JetBrains Mono first (used if installed
-locally) with humanist/mono system stacks behind them — no webfont
-downloads, Devanagari fallback included. Contrast is computed on composited
-glass-over-glow colours and meets WCAG AA on every text pair in both
-themes; the page is served under a strict same-origin
-Content-Security-Policy with no inline script or style.
+Terms & Conditions and a Privacy notice live in the sidebar gear menu and
+the consent banner. Typography is system/humanist sans (15–16px, 1.6
+line-height, 720px content width) with mono reserved for redacted tokens
+and hashes — no webfont downloads, Devanagari fallback included. Contrast
+is computed for every text pair and meets WCAG AA in both themes (worst
+pair 5.04:1 dark, 5.60:1 light); the page is served under a strict
+same-origin Content-Security-Policy with no inline script or style.
 
 ## How it works
 
