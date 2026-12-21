@@ -16,13 +16,14 @@ self-host it, build on it.
 
 ## Web UI
 
-The landing page is a complete product page and working console: live service
+The landing page is a dark operations-console working page: live service
 status, sample leaks, verdict/findings/redacted-text results, council answers
-with consensus and disputed claims, an audit viewer with chain verification,
-detector coverage, API reference and self-host instructions. It uses system
-font stacks only (no webfont downloads), meets WCAG AA contrast on every
-text/background pair, and is served under a strict same-origin
-Content-Security-Policy with no inline script or style.
+with consensus and disputed claims, and self-host instructions. (The audit,
+coverage and API endpoints remain available over HTTP; they are documented
+below rather than on the page.) It uses system font stacks only (no webfont
+downloads), meets WCAG AA contrast on every text/background pair, and is
+served under a strict same-origin Content-Security-Policy with no inline
+script or style.
 
 ## How it works
 

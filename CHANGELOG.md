@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.0 — 2026-12-21
+
+Web page slimmed down and completely rethemed (detector/API logic unchanged):
+
+- Removed webpage sections 02–05: Audit trail viewer, How it works,
+  What it catches, and the API reference. The audit/API endpoints remain
+  in the backend; only the page sections and their now-dead JS/CSS went.
+  Remaining sections renumbered: 01 Console, 02 Run it yourself.
+- New theme, deliberately unlike the previous light audit-report look:
+  a dark slate-charcoal "operations console" — near-black blue-grey
+  background with a fine blueprint hairline grid, phosphor-amber signal
+  accent, off-white text, mono-forward typography (no serif), status-light
+  dots and severity chips. No gradients-as-decoration, glass, glow,
+  purple or emoji; no webfonts (system stacks with Devanagari fallback).
+- Accessibility re-verified after the retheme: WCAG contrast computed for
+  every text/background pair, all >= 7.4:1 (body text 14.93:1 on the
+  background, 13.83:1 on panels); 16px minimum body text, >=44px tap
+  targets, visible focus, skip link, single h1, landmarks, reduced-motion
+  support, responsive at 360/768/1024/1440px.
+- Security posture unchanged: strict same-origin CSP, no inline
+  script/style, zero innerHTML, prompts never stored in the browser,
+  security headers on every response.
+
 ## 0.4.0 — 2026-12-21
 
 Complete web UI/UX rebuild and security hardening (detector logic unchanged):

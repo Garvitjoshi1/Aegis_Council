@@ -231,54 +231,6 @@ $("run").addEventListener("click", async () => {
   }
 });
 
-/* ---------- audit ---------- */
-$("load-audit").addEventListener("click", async () => {
-  const btn = $("load-audit");
-  btn.disabled = true;
-  try {
-    const r = await fetch("/api/v1/audit?limit=20");
-    if (!r.ok) throw new Error("Request failed (" + r.status + ").");
-    const d = await r.json();
-    const entries = d.entries || [];
-    $("audit-wrap").hidden = entries.length === 0;
-    $("audit-empty").hidden = entries.length !== 0;
-    const body = $("audit-body");
-    body.replaceChildren();
-    for (const e of entries) {
-      const tr = document.createElement("tr");
-      tr.appendChild(el("td", "tabular", String(e.seq)));
-      tr.appendChild(el("td", "", e.event));
-      tr.appendChild(el("td", "", (e.payload && e.payload.decision) || "—"));
-      const types = ((e.payload && e.payload.findings) || [])
-        .map((f) => f.type).join(", ");
-      tr.appendChild(el("td", "", types || "—"));
-      tr.appendChild(el("td", "hash-line", e.entry_hash.slice(0, 24) + "…"));
-      body.appendChild(tr);
-    }
-  } catch (e) {
-    $("verify-result").textContent = "Error: " + e.message;
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-$("verify").addEventListener("click", async () => {
-  const btn = $("verify");
-  btn.disabled = true;
-  try {
-    const r = await fetch("/api/v1/audit/verify");
-    if (!r.ok) throw new Error("Request failed (" + r.status + ").");
-    const d = await r.json();
-    $("verify-result").textContent = d.valid
-      ? "Chain valid across " + d.entries + " entries."
-      : "Chain broken at entry " + d.broken_at_seq + ".";
-  } catch (e) {
-    $("verify-result").textContent = "Error: " + e.message;
-  } finally {
-    btn.disabled = false;
-  }
-});
-
 /* ---------- copy buttons ---------- */
 for (const btn of document.querySelectorAll(".copy-btn")) {
   btn.addEventListener("click", async () => {

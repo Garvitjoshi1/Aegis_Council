@@ -6,7 +6,7 @@
 <title>Aegis Council — stop sensitive data reaching your LLM</title>
 <meta name="description" content="Free, open-source LLM sensitive-data leakage prevention: deterministic scan and redaction before any model sees your text, multi-model council consensus, rule-based governance, tamper-evident audit log.">
 <link rel="stylesheet" href="/static/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131711'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23F1EFE6' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101418'/%3E%3Cpath d='M16 5 L25 9 V16 C25 22 21 25.5 16 27 C11 25.5 7 22 7 16 V9 Z' fill='none' stroke='%23FFB224' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#console">Skip to the console</a>
@@ -15,13 +15,10 @@
   <div class="wrap masthead-in">
     <a class="brand" href="#top" aria-label="Aegis Council home">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3 L26 7.5 V16 C26 22.5 21.6 26.4 16 28 C10.4 26.4 6 22.5 6 16 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5 L14.5 20 L21 12.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      <span>Aegis&nbsp;Council</span>
+      <span>AEGIS&nbsp;COUNCIL</span>
     </a>
     <nav aria-label="Page">
       <a href="#console">Console</a>
-      <a href="#how">How it works</a>
-      <a href="#coverage">Coverage</a>
-      <a href="#api">API</a>
       <a href="#self-host">Self-host</a>
       <a href="https://github.com/Garvitjoshi1/Aegis_Council" rel="noopener">GitHub</a>
     </nav>
@@ -31,11 +28,11 @@
 <main id="top">
   <!-- Hero -->
   <section class="hero wrap" aria-labelledby="hero-h">
-    <p class="kicker">Open source · MIT · Runs free</p>
+    <p class="kicker"><span class="status-dot" aria-hidden="true"></span>Guard post · Open source · MIT · Runs free</p>
     <h1 id="hero-h">Sensitive data is redacted <em>before</em> any model sees it.</h1>
     <p class="lede">People paste API keys, passwords, card numbers and customer records into
-    chatbots every day. Aegis Council sits in front of the model: deterministic rules scan
-    and redact your text first, a council of models answers independently on the redacted
+    chatbots every day. Aegis Council stands watch in front of the model: deterministic rules
+    scan and redact your text first, a council of models answers independently on the redacted
     version, claims are checked for consensus, and a rule-based governance layer — not
     another model — decides what may pass. Every decision is written to a tamper-evident,
     hash-chained audit log.</p>
@@ -143,134 +140,9 @@
     </div>
   </section>
 
-  <!-- Audit -->
-  <section class="wrap" id="audit" aria-labelledby="audit-h">
-    <h2 id="audit-h"><span class="sec-num">02</span> Audit trail</h2>
-    <p class="section-lede">Each council run appends a hash-chained, HMAC-signed entry.
-    Raw sensitive values are never stored — only finding types, hashes and the redacted
-    text. Verify the chain at any time; any tampering breaks it.</p>
-    <div class="actions">
-      <button type="button" id="load-audit" class="btn btn-ghost">Load audit log</button>
-      <button type="button" id="verify" class="btn btn-ghost">Verify hash chain</button>
-      <span id="verify-result" class="status" role="status" aria-live="polite"></span>
-    </div>
-    <div class="table-scroll" id="audit-wrap" hidden>
-      <table id="audit-table">
-        <caption class="visually-hidden">Recent audit log entries</caption>
-        <thead><tr><th scope="col">#</th><th scope="col">Event</th><th scope="col">Decision</th>
-        <th scope="col">Finding types</th><th scope="col">Entry hash</th></tr></thead>
-        <tbody id="audit-body"></tbody>
-      </table>
-    </div>
-    <p id="audit-empty" class="empty-note" hidden>No audit entries yet — convene the council first.</p>
-  </section>
-
-  <!-- How it works -->
-  <section class="band band-dark" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <h2 id="how-h"><span class="sec-num">03</span> How it works</h2>
-      <ol class="steps">
-        <li><h3>Scan</h3><p>Deterministic detectors — regex plus checksum validation
-          (Luhn for cards, Verhoeff for Aadhaar, mod-97 for IBAN) and entropy checks for
-          secret assignments. No model is involved, so results are reproducible.</p></li>
-        <li><h3>Redact</h3><p>Values become stable tokens such as
-          <code>[REDACTED:EMAIL:1a2b3c4d]</code>. Originals are kept only as hashes, or
-          encrypted if you set a vault key. Models never receive the original text.</p></li>
-        <li><h3>Council</h3><p>Three built-in responders — Analyst, Skeptic, Synthesizer —
-          answer independently, free and offline. Add Ollama or any OpenAI-compatible
-          endpoint you already have access to.</p></li>
-        <li><h3>Consensus</h3><p>Answers are split into claims; claims supported by a
-          majority of members form the consensus. Low agreement flags the answer for
-          human review instead of passing silently.</p></li>
-        <li><h3>Governance</h3><p>Plain rules decide <strong>pass / redact / flag /
-          block</strong>. If a model answer itself contains critical sensitive data, it
-          is withheld. The verdict is signed and audit-logged.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- Coverage -->
-  <section class="wrap" id="coverage" aria-labelledby="coverage-h">
-    <h2 id="coverage-h"><span class="sec-num">04</span> What it catches</h2>
-    <p class="section-lede">Detection is deliberately boring: explicit patterns, checksums
-    and context rules, with guards so placeholders, environment-variable references,
-    UUIDs, git SHAs and order numbers are <em>not</em> flagged.</p>
-    <div class="coverage-grid">
-      <article>
-        <h3>Credentials</h3>
-        <ul>
-          <li>API keys — OpenAI, AWS, GitHub, and prefixed provider secrets
-            (<code>whsec_</code>, <code>sk_live_</code>, <code>xoxb-</code>, <code>glpat-</code>,
-            <code>hf_</code>, <code>npm_</code> and more)</li>
-          <li>Connection strings, including symbols inside the password —
-            <code>mongodb+srv://user:P@ss!@host</code></li>
-          <li>Assignments in every common shape: <code>.env</code>, JSON, code,
-            Kubernetes YAML name/value pairs</li>
-          <li>Passwords in prose — “using passphrase …”, “type BlueCoffee#99 into the
-            override box”, partial secrets with hints</li>
-          <li>Split/concatenated secret fragments, JWTs, bearer and Basic auth,
-            private keys and key paths</li>
-        </ul>
-      </article>
-      <article>
-        <h3>Personal &amp; financial data</h3>
-        <ul>
-          <li>Email addresses and phone numbers</li>
-          <li>Credit cards (Luhn-validated), IBAN (mod-97)</li>
-          <li>Aadhaar (Verhoeff-validated), PAN, SSN</li>
-          <li>Dates of birth</li>
-          <li>Security-question answers — mother’s maiden name, first pet — as
-            account-recovery PII</li>
-          <li>Internal IP addresses (low severity)</li>
-        </ul>
-      </article>
-      <article>
-        <h3>Deliberately not flagged</h3>
-        <ul>
-          <li>Placeholders — <code>your-api-key-here</code>, <code>changeme</code></li>
-          <li>Environment references — <code>process.env.API_KEY</code>, <code>${SECRET}</code></li>
-          <li>UUIDs, session IDs and cache keys</li>
-          <li>Git SHAs and order numbers</li>
-          <li>Ordinary prose — “the password is incorrect”</li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <!-- API -->
-  <section class="band" id="api" aria-labelledby="api-h">
-    <div class="wrap">
-      <h2 id="api-h"><span class="sec-num">05</span> API</h2>
-      <p class="section-lede">The same pipeline over HTTP. JSON in, JSON out; rate-limited;
-      optional <code>X-API-Key</code> authentication when you expose it beyond localhost.</p>
-      <div class="table-scroll">
-        <table>
-          <caption class="visually-hidden">API endpoints</caption>
-          <thead><tr><th scope="col">Endpoint</th><th scope="col">What it does</th></tr></thead>
-          <tbody>
-            <tr><td><code>POST /api/v1/analyze</code></td><td>Scan and redact only — findings, risk level, decision.</td></tr>
-            <tr><td><code>POST /api/v1/council</code></td><td>Full run — redaction, council answers, consensus, signed verdict.</td></tr>
-            <tr><td><code>GET /api/v1/health</code></td><td>Status, version, council members, policy mode.</td></tr>
-            <tr><td><code>GET /api/v1/models</code></td><td>Council members and providers.</td></tr>
-            <tr><td><code>GET /api/v1/audit</code></td><td>Recent audit entries (hashes and finding types only).</td></tr>
-            <tr><td><code>GET /api/v1/audit/verify</code></td><td>Recompute the hash chain and report validity.</td></tr>
-            <tr><td><code>GET /api/v1/metrics</code></td><td>Counters for runs, decisions and findings.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="block-head">
-        <h3>Example</h3>
-        <button type="button" class="btn btn-quiet copy-btn" data-copy="curl-example">Copy</button>
-      </div>
-      <pre class="mono-block code-block" id="curl-example" tabindex="0">curl -X POST https://aegis-council.onrender.com/api/v1/council \
-  -H 'Content-Type: application/json' \
-  -d '{"text": "Reply to priya@example.com about the refund."}'</pre>
-    </div>
-  </section>
-
   <!-- Self-host -->
   <section class="wrap" id="self-host" aria-labelledby="self-host-h">
-    <h2 id="self-host-h"><span class="sec-num">06</span> Run it yourself — free</h2>
+    <h2 id="self-host-h"><span class="sec-num">02</span> Run it yourself — free</h2>
     <p class="section-lede">The built-in council needs no API keys and no network. Self-host
     on your machine, in Docker, or on any free Python host. Before exposing it beyond
     localhost, set a strong <code>AEGIS_SIGNING_SECRET</code> and <code>AEGIS_API_KEY</code>.</p>
