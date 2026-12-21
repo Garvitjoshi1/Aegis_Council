@@ -25,22 +25,27 @@ header, menu, dialogs, consent banner). A matte light theme is available
 in Settings (dark / light / system); dark is the default. Motion is a
 quiet 180ms ease, disabled under `prefers-reduced-motion`.
 
-Paste a prompt into the unified composer and press **Convene** — or toggle
-**Scan & redact only** first for a scan with no council answers. Your
-message is never rendered raw: a neutral "Scanning…" placeholder is
-replaced by the redacted text returned by the API, with each redacted
-token shown as a calm inline pill (lock icon; hover or focus names what
-kind of value was hidden, never the value).
+Type or paste a prompt and press **Send** — or toggle **Hide secrets**
+first to get just the safe text back, with no answer. Your prompt is
+shown as you entered it, with a **Copy** button so you can take it back;
+it goes nowhere except the API call and is never saved. A small note
+under it says how many values were hidden from the model. The safe
+(redacted) text has its own Copy button, with each redacted token shown
+as a calm inline pill (lock icon; hover or focus names what kind of
+value was hidden, never the value).
 
-The reply leads with a single quiet disclosure row — "Reviewed by Council
-(3 agents · N items redacted)" — which expands to the verdict, findings,
-concise agent notes, consensus/disputed claims and the redacted text. By
-default you see only the clean final answer: the built-in council answers
-the request itself (drafting the email, giving the rotation steps,
-explaining the concept) using the redacted placeholders, deterministically
-and offline. Audit hashes hide behind a small **Verified** badge in the
-message footer; clicking it copies and reveals the entry hash and verdict
-signature.
+Input in, answer out: the reply is just the answer — the built-in
+council answers the request itself (drafting the email, giving the
+rotation steps, explaining the concept) using the redacted placeholders,
+deterministically and offline. The only extra line ever shown is a short
+plain warning when something critical was hidden ("2 critical items
+hidden: split secret fragment, openai api key.") or the run was
+flagged/blocked, expandable to the list of what was hidden. Clean runs
+show no review row at all. Audit hashes hide behind a small **Verified**
+badge in the message footer; clicking it copies and reveals the entry
+hash and verdict signature. The sidebar drags wider or narrower
+(200–420px, arrow keys on the handle, double-click resets), and its
+width is remembered only with your consent, like the other preferences.
 
 There is deliberately **no account or login**: the demo is free for everyone,
 and not storing credentials is the safest option for a security tool. A guest
@@ -49,7 +54,7 @@ self-hosting operators can protect the API with `AEGIS_API_KEY`.
 
 Settings include a consent choice (the site sets no tracking cookies and
 writes nothing to local storage until you choose; "Essential only" stores
-just that choice), theme and display-name preferences, and an off-by-default
+just that choice), theme, display-name and sidebar-width preferences, and an off-by-default
 "Remember conversation on this device" toggle that, when enabled, saves only
 the *redacted* transcript in your browser — raw prompts are never stored.
 Terms & Conditions and a Privacy notice live in the sidebar gear menu and

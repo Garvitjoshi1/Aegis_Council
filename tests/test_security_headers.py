@@ -79,9 +79,10 @@ def test_ui_has_no_inline_script_or_style():
     assert "sessionStorage" not in js
     # Storage is consent-gated (v0.6.0 settings): the only preference write
     # path refuses to write before a consent choice, and the remembered
-    # transcript is the redacted one, never the raw prompt.
+    # transcript is the redacted one, never the raw prompt (the raw prompt
+    # is shown only in the user's own bubble, via textContent).
     assert "if (!prefs.consent) return;" in js
-    assert "aegis.chat.v1" in js and "Scanning…" in js
+    assert "aegis.chat.v1" in js and "Thinking…" in js
 
 
 def test_error_responses_do_not_leak_internals():

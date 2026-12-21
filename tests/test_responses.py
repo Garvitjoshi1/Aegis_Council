@@ -1,4 +1,4 @@
-"""v0.8.0: natural council answers, no demo boilerplate, calm matte UI."""
+"""Natural council answers, no boilerplate, direct input -> output UI."""
 import os
 import sys
 import tempfile
@@ -54,15 +54,36 @@ def test_clean_question_answered_directly():
     assert body["decision"] == "pass"
 
 
-def test_ui_is_matte_with_disclosure_and_verified_badge():
+def test_ui_is_direct_with_plain_words_and_no_deliberation_dump():
     html = client.get("/").text
     assert "What should the council check?" in html
-    assert "Scan &amp; redact only" in html and "Convene" in html
+    # plain action words; no version number next to the name
+    assert "Hide secrets" in html and ">Send</button>" in html
+    assert "Convene" not in html and "Scan &amp; redact" not in html
+    assert "topbar-version" not in html and "v0.9.0" not in html
+    # resizable sidebar handle
+    assert 'role="separator"' in html and "sidebar-resize" in html
     assert "Liquid Glass" not in html
     css = client.get("/static/app.css").text
     assert "#131314" in css and "#0e0e0f" in css and "#1e1f20" in css
     assert "radial-gradient" not in css and "linear-gradient" not in css
+    assert "--sidebar-width" in css and ".resize-handle" in css
     js = client.get("/static/app.js").text
-    assert "Reviewed by Council" in js and "Verified" in js
-    assert "aria-expanded" in js
+    # no deliberation dump anywhere in the reply rendering
+    for gone in ("Reviewed by Council", "Agent notes", "Consensus claims",
+                 "Disputed claims", "council agreement", "Scan complete"):
+        assert gone not in js
+    # direct output: critical-only plain alert line, verified badge kept
+    assert "items\" + \" hidden: \"" in js or "hidden: " in js
+    assert "Verified" in js and "aria-expanded" in js
     assert "Audit entry " in js  # only behind the Verified badge click
+    # own prompt shown as entered with copy; saved chat stays redacted
+    assert "bubble.textContent = text" in js
+    assert "hidden from the model" in js
+    # sidebar resize: drag, keyboard, reset, consent-gated save
+    assert "pointerdown" in js and "ArrowLeft" in js and "dblclick" in js
+    assert "sidebarWidth" in js
+
+
+def test_health_reports_version_but_ui_does_not():
+    assert client.get("/api/v1/health").json()["version"] == "0.9.0"

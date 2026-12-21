@@ -3,9 +3,10 @@
    Security notes:
    - No innerHTML anywhere: every API/user string is inserted via
      textContent or createTextNode, so prompt text can never become markup.
-   - The raw prompt is NEVER rendered into the transcript. On submit a
-     neutral "Scanning…" placeholder appears; it is replaced by the
-     redacted text returned by the API.
+   - The user's own prompt is shown in their bubble (textContent only)
+     so they can copy it back. It goes nowhere except the API call and
+     is never persisted: a saved conversation stores redacted text only,
+     and a restored bubble shows the redacted version.
    - Nothing is written to localStorage until the user makes a consent
      choice. "Essential only" stores just that choice; "Accept
      preferences" also stores theme/display name. The conversation is
@@ -78,6 +79,7 @@ const prefs = {
   theme: "dark",        // dark (matte, default) | light | system
   displayName: "",
   remember: false,
+  sidebarWidth: 252,
 };
 
 function loadPrefs() {
@@ -91,6 +93,9 @@ function loadPrefs() {
         if (["system", "light", "dark"].includes(saved.theme)) prefs.theme = saved.theme;
         if (typeof saved.displayName === "string") prefs.displayName = saved.displayName;
         prefs.remember = saved.remember === true;
+        if (typeof saved.sidebarWidth === "number") {
+          prefs.sidebarWidth = clampSidebar(saved.sidebarWidth);
+        }
       }
     }
   } catch (e) { /* storage unavailable: stay in-memory */ }
@@ -103,7 +108,8 @@ function savePrefs() {
   try {
     const data = prefs.consent === "accept"
       ? { consent: "accept", theme: prefs.theme,
-          displayName: prefs.displayName, remember: prefs.remember }
+          displayName: prefs.displayName, remember: prefs.remember,
+          sidebarWidth: prefs.sidebarWidth }
       : { consent: "essential" };
     localStorage.setItem(PREFS_KEY, JSON.stringify(data));
   } catch (e) { /* storage unavailable */ }
@@ -118,6 +124,8 @@ function clearLocalData() {
   prefs.theme = "dark";
   prefs.displayName = "";
   prefs.remember = false;
+  prefs.sidebarWidth = 252;
+  applySidebarWidth();
   applyTheme();
   applyDisplayName();
   syncSettingsUI();
@@ -262,6 +270,58 @@ $("sidebar-open").addEventListener("click", () => setSidebar(true));
 $("sidebar-close").addEventListener("click", () => setSidebar(false));
 $("scrim").addEventListener("click", () => setSidebar(false));
 
+/* ---------- resizable sidebar (desktop) ---------- */
+const SIDEBAR_MIN = 200, SIDEBAR_MAX = 420, SIDEBAR_DEFAULT = 252;
+function clampSidebar(w) {
+  return Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, Math.round(w)));
+}
+function applySidebarWidth() {
+  const w = clampSidebar(prefs.sidebarWidth);
+  prefs.sidebarWidth = w;
+  document.documentElement.style.setProperty("--sidebar-width", w + "px");
+  const handle = $("sidebar-resize");
+  handle.setAttribute("aria-valuenow", String(w));
+  handle.setAttribute("aria-valuetext",
+    w + " pixels, " + Math.round((w / window.innerWidth) * 100) + "% of the screen");
+}
+function setSidebarWidth(w, save) {
+  prefs.sidebarWidth = clampSidebar(w);
+  applySidebarWidth();
+  if (save) savePrefs();  /* consent-gated like every preference */
+}
+{
+  const handle = $("sidebar-resize");
+  let dragging = false;
+  handle.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add("resizing");
+    e.preventDefault();
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (dragging) setSidebarWidth(e.clientX, false);
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("resizing");
+    savePrefs();
+  };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+  handle.addEventListener("dblclick", () => setSidebarWidth(SIDEBAR_DEFAULT, true));
+  handle.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 25 : 10;
+    if (e.key === "ArrowLeft") setSidebarWidth(prefs.sidebarWidth - step, true);
+    else if (e.key === "ArrowRight") setSidebarWidth(prefs.sidebarWidth + step, true);
+    else if (e.key === "Home") setSidebarWidth(SIDEBAR_MIN, true);
+    else if (e.key === "End") setSidebarWidth(SIDEBAR_MAX, true);
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener("resize", applySidebarWidth);
+}
+
 /* ---------- service status ---------- */
 async function loadStatus() {
   try {
@@ -270,7 +330,6 @@ async function loadStatus() {
     const d = await r.json();
     $("status-dot").classList.add("ok");
     $("service-status").textContent = "Operational";
-    $("topbar-version").textContent = "v" + d.version;
   } catch (e) {
     $("service-status").textContent = "Unreachable";
   }
@@ -282,7 +341,7 @@ let mode = "council";  // "council" | "scan" — the pill toggles scan-only
 function setMode(next) {
   mode = next;
   $("btn-scan").setAttribute("aria-pressed", String(mode === "scan"));
-  $("btn-council").textContent = mode === "scan" ? "Scan" : "Convene";
+  $("btn-council").textContent = "Send";
 }
 $("btn-scan").addEventListener("click", () => {
   setMode(mode === "scan" ? "council" : "scan");
@@ -427,16 +486,25 @@ function highlighted(text, findings) {
   return frag;
 }
 
-function userMessage(redactedText, findingCount, findings) {
+function userMessage(text, findingCount, findings, restored) {
   const wrap = el("div", "msg msg-user");
-  wrap.appendChild(el("p", "msg-meta",
-    findingCount > 0
-      ? "Your prompt — shown redacted · " + findingCount +
-        (findingCount === 1 ? " value hidden" : " values hidden")
-      : "Your prompt — nothing sensitive found"));
+  if (findingCount > 0) {
+    wrap.appendChild(el("p", "msg-meta",
+      findingCount + (findingCount === 1 ? " value" : " values") +
+      " hidden from the model"));
+  }
   const bubble = el("div", "bubble");
-  bubble.appendChild(highlighted(redactedText, findings));
+  if (restored) {
+    /* Saved conversations keep redacted text only. */
+    bubble.appendChild(highlighted(text, findings));
+  } else {
+    /* The user's own words, as entered, in their own browser. */
+    bubble.textContent = text;
+  }
   wrap.appendChild(bubble);
+  const actions = el("div", "user-actions");
+  actions.appendChild(copyButton(() => text, "Copy"));
+  wrap.appendChild(actions);
   return wrap;
 }
 
@@ -467,8 +535,7 @@ function findingsList(findings) {
     li.appendChild(dot);
     li.appendChild(document.createTextNode(
       String(f.type).replace(/_/g, " ").toLowerCase()));
-    li.appendChild(el("span", "sev-word",
-      f.severity + " · " + Math.round(f.confidence * 100) + "%"));
+    li.appendChild(el("span", "sev-word", f.severity));
     ul.appendChild(li);
   }
   return ul;
@@ -492,8 +559,8 @@ function chevron() {
 
 let disclosureSeq = 0;
 /* One quiet disclosure row; the panel holds everything secondary. */
-function disclosure(label, build) {
-  const wrap = el("div", "disclosure");
+function disclosure(label, build, className) {
+  const wrap = el("div", "disclosure" + (className ? " " + className : ""));
   const panelId = "disclosure-" + (++disclosureSeq);
   const btn = el("button", "disclosure-btn");
   btn.type = "button";
@@ -544,25 +611,42 @@ function answerBody(text, findings) {
   return wrap;
 }
 
-function verdictSummary(data, isCouncil) {
-  const frag = document.createDocumentFragment();
-  const line = el("p", "verdict-line");
-  line.appendChild(el("span", "decision", data.decision));
-  let facts = " · risk " + data.risk_level + " · " + data.finding_count +
-    (data.finding_count === 1 ? " finding" : " findings");
-  if (isCouncil && data.consensus && data.consensus.agreement_score !== null) {
-    facts += " · council agreement " +
-      Math.round(data.consensus.agreement_score * 100) + "%";
+function plainType(type) {
+  return String(type).replace(/_/g, " ").toLowerCase();
+}
+
+/* Direct input -> output: the only extra line ever shown is a short,
+   plain warning when something critical/high was hidden, or the run
+   was flagged/blocked. Clean runs get no review row at all. */
+function alertLine(data) {
+  const severe = (data.findings || []).filter(
+    (f) => f.severity === "critical" || f.severity === "high");
+  const flagged = data.decision === "flag" || data.decision === "block";
+  if (severe.length === 0 && !flagged) return null;
+  let label;
+  if (severe.length > 0) {
+    const kinds = [...new Set(severe.map((f) => plainType(f.type)))];
+    const worst = severe.some((f) => f.severity === "critical")
+      ? "critical" : "high-risk";
+    label = severe.length + " " + worst +
+      (severe.length === 1 ? " item" : " items") + " hidden: " +
+      kinds.join(", ") + ".";
+  } else {
+    label = data.decision === "block"
+      ? "This was blocked — see details."
+      : "This needs a second look — see details.";
   }
-  line.appendChild(document.createTextNode(facts));
-  frag.appendChild(line);
-  if (data.reasons && data.reasons.length) {
-    const ul = el("ul", "reasons");
-    for (const r of data.reasons) ul.appendChild(el("li", "", r));
-    frag.appendChild(ul);
-  }
-  frag.appendChild(findingsList(data.findings));
-  return frag;
+  return disclosure(label, (panel) => {
+    if (data.findings && data.findings.length) {
+      panel.appendChild(findingsList(data.findings));
+    }
+    if (data.decision === "block") {
+      panel.appendChild(el("p", "",
+        "Nothing was sent on. Remove the sensitive parts and try again."));
+    } else if (data.decision === "flag") {
+      panel.appendChild(el("p", "", "Check this answer before you use it."));
+    }
+  }, "alert");
 }
 
 function verifiedBadge(data) {
@@ -616,52 +700,19 @@ function assistantMessage(turn) {
   who.appendChild(document.createTextNode("Aegis Council"));
   wrap.appendChild(who);
 
-  const redacted = isCouncil ? data.redacted_prompt : data.redacted_text;
-  const hidden = data.finding_count === 1 ? "1 item redacted"
-    : data.finding_count + " items redacted";
+  const alert = alertLine(data);
+  if (alert) wrap.appendChild(alert);
 
   if (isCouncil) {
-    const agents = (data.answers || []).length;
-    wrap.appendChild(disclosure(
-      "Reviewed by Council (" + agents + " agents · " + hidden + ")",
-      (panel) => {
-        panel.appendChild(verdictSummary(data, true));
-        panel.appendChild(el("h4", "", "Agent notes"));
-        for (const a of data.answers || []) {
-          const card = el("article", "member");
-          const head = el("h4", "", a.member + " ");
-          head.appendChild(el("span", "provider", "· " + a.provider));
-          card.appendChild(head);
-          card.appendChild(el("p", "",
-            a.error ? "Unavailable: " + a.error : a.answer));
-          panel.appendChild(card);
-        }
-        const mk = (title, claims) => {
-          panel.appendChild(el("h4", "", title));
-          const ul = el("ul", "claims");
-          if (!claims || claims.length === 0) {
-            ul.appendChild(el("li", "none", "None."));
-          } else {
-            for (const c of claims) ul.appendChild(el("li", "", c));
-          }
-          panel.appendChild(ul);
-        };
-        mk("Consensus claims", data.consensus && data.consensus.consensus_claims);
-        mk("Disputed claims", data.consensus && data.consensus.disputed_claims);
-        panel.appendChild(el("h4", "", "Redacted text — all a model ever sees"));
-        const pre = el("div", "redacted-block");
-        pre.appendChild(highlighted(redacted, data.findings));
-        panel.appendChild(pre);
-      }));
     wrap.appendChild(answerBody(
-      data.final_answer || "The council's answer was withheld by governance.",
+      data.final_answer ||
+        "I can't answer this one — too much of it had to be hidden. " +
+        "Try removing the sensitive parts and sending it again.",
       data.findings));
   } else {
-    wrap.appendChild(disclosure(
-      "Scan complete · " + hidden,
-      (panel) => panel.appendChild(verdictSummary(data, false))));
+    const redacted = data.redacted_text;
     const head = el("div", "block-head");
-    head.appendChild(el("span", "", "Redacted text — safe to paste into any model"));
+    head.appendChild(el("span", "", "Safe text — secrets hidden, ready to paste anywhere"));
     head.appendChild(copyButton(() => redacted));
     wrap.appendChild(head);
     const block = el("div", "redacted-block");
@@ -684,11 +735,11 @@ function renderTurn(turn) {
   $("empty-state").hidden = true;
   const messages = $("messages");
   messages.appendChild(userMessage(turn.user, turn.result.finding_count,
-    turn.result.findings));
+    turn.result.findings, true));
   messages.appendChild(assistantMessage(turn));
 }
 
-/* ---------- submit flow: raw prompt is never rendered ---------- */
+/* ---------- submit flow: your prompt shows as entered ---------- */
 let busy = false;
 
 async function submit(action) {
@@ -706,11 +757,10 @@ async function submit(action) {
   updateComposer();
   $("empty-state").hidden = true;
 
-  /* Placeholder only — the raw text stays out of the DOM. */
+  /* Your prompt, as entered, with a copy button. It is only ever sent
+     to the API; it is never saved. */
   const messages = $("messages");
-  const pendingUser = el("div", "msg msg-user");
-  pendingUser.appendChild(el("p", "msg-meta", "Your prompt — hidden while scanning"));
-  pendingUser.appendChild(el("div", "bubble scanning", "Scanning…"));
+  const pendingUser = userMessage(raw, 0, [], false);
   messages.appendChild(pendingUser);
 
   const pendingAssistant = el("div", "msg msg-assistant");
@@ -721,17 +771,17 @@ async function submit(action) {
   pendingCanvas.appendChild(who);
   const typing = el("div", "typing");
   typing.setAttribute("aria-label",
-    action === "council" ? "Council is deliberating" : "Scanning");
+    action === "council" ? "Thinking" : "Hiding secrets");
   const dots = el("span", "dots");
   dots.append(el("span"), el("span"), el("span"));
   typing.appendChild(dots);
   typing.appendChild(el("span", "",
-    action === "council" ? "Council is reviewing…" : "Scanning…"));
+    action === "council" ? "Thinking…" : "Hiding secrets…"));
   pendingCanvas.appendChild(typing);
   pendingAssistant.appendChild(pendingCanvas);
   messages.appendChild(pendingAssistant);
   scrollToBottom();
-  announce(action === "council" ? "Convening the council…" : "Scanning and redacting…");
+  announce(action === "council" ? "Thinking…" : "Hiding secrets…");
 
   try {
     const r = await fetch(
@@ -754,14 +804,11 @@ async function submit(action) {
     };
     transcript.push(turn);
     persistChat();
-    pendingUser.replaceWith(userMessage(turn.user, data.finding_count, data.findings));
+    pendingUser.replaceWith(userMessage(raw, data.finding_count, data.findings, false));
     pendingAssistant.replaceWith(assistantMessage(turn));
-    announce("Verdict: " + data.decision + ". " + data.finding_count +
-      (data.finding_count === 1 ? " finding." : " findings."));
+    announce(action === "council" ? "Answer ready." : "Safe text ready.");
   } catch (e) {
-    pendingUser.replaceChildren(
-      el("p", "msg-meta", "Your prompt — kept hidden"),
-      el("div", "bubble scanning", "Hidden — the request did not complete."));
+    /* The prompt bubble stays as entered; only the reply shows the error. */
     const box = el("div", "error-box");
     box.appendChild(el("p", "", "Something went wrong: " + e.message));
     const retry = el("button", "btn btn-secondary", "Retry");
@@ -769,7 +816,7 @@ async function submit(action) {
     retry.addEventListener("click", () => {
       pendingUser.remove();
       pendingAssistant.remove();
-      input.value = raw;  /* back to the composer only, never the transcript */
+      input.value = raw;
       updateComposer();
       submit(action);
     });
@@ -785,10 +832,11 @@ async function submit(action) {
   }
 }
 
-/* Send button is the form submit; the scan pill only toggles the mode. */
+/* Send is the form submit; the Hide secrets pill only toggles the mode. */
 
 /* ---------- init ---------- */
 loadPrefs();
+applySidebarWidth();
 applyTheme();
 applyDisplayName();
 syncSettingsUI();

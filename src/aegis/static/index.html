@@ -53,6 +53,10 @@
         <a class="menu-item" role="menuitem" href="https://github.com/Garvitjoshi1/Aegis_Council/blob/main/LICENSE" rel="noopener">MIT licence</a>
       </div>
     </div>
+    <div class="resize-handle" id="sidebar-resize" role="separator" tabindex="0"
+      aria-orientation="vertical" aria-label="Resize sidebar"
+      aria-valuemin="200" aria-valuemax="420" aria-valuenow="252"
+      title="Drag to resize the sidebar · double-click to reset"></div>
   </aside>
   <div class="scrim" id="scrim" hidden></div>
 
@@ -62,7 +66,7 @@
       <button type="button" class="icon-btn menu-btn" id="sidebar-open" aria-label="Open sidebar" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <p class="topbar-title">Aegis Council <span class="topbar-sub" id="topbar-version"></span></p>
+      <p class="topbar-title">Aegis Council</p>
       <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle light theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5 A8.5 8.5 0 1 1 9.5 4 A7 7 0 0 0 20 14.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       </button>
@@ -82,16 +86,16 @@
       <form class="composer" id="composer" aria-label="Send a prompt">
         <label class="visually-hidden" for="composer-input">Prompt or document to check</label>
         <textarea id="composer-input" rows="1" maxlength="20000" spellcheck="false"
-          placeholder="Paste a prompt — secrets are hidden first"
+          placeholder="Type or paste your prompt"
           title="Enter sends · Shift+Enter for a new line"
           aria-describedby="char-count"></textarea>
         <div class="composer-row">
           <button type="button" class="mode-pill" id="btn-scan" aria-pressed="false"
-            title="Scan and redact only — no council answers">Scan &amp; redact only</button>
+            title="Only hide the secrets in your text — no answer">Hide secrets</button>
           <span class="composer-right">
             <span class="char-count tabular" id="char-count">0 / 20,000</span>
             <button type="submit" class="btn-send" id="btn-council"
-              title="Redact first, then the council answers on the redacted text">Convene</button>
+              title="Send — secrets are hidden before anything answers">Send</button>
           </span>
         </div>
       </form>
@@ -105,7 +109,7 @@
 <!-- Consent banner -->
 <div class="consent" id="consent" role="region" aria-label="Cookie and data choices" hidden>
   <p><strong>Your data, your choice.</strong> This site sets no tracking cookies.
-  With your permission it stores preferences (theme, display name) and — only if you
+  With your permission it stores preferences (theme, display name, sidebar width) and — only if you
   switch it on in Settings — the <em>redacted</em> conversation, on this device only.
   Raw prompts are never stored. See the
   <button type="button" class="foot-link" data-open="privacy">Privacy notice</button> and
@@ -224,10 +228,10 @@
   </div>
   <div class="legal">
     <h3>What happens to your prompt</h3>
-    <p>Your text is sent to this service only to be scanned and redacted. For council
-    runs, models receive the <em>redacted</em> text only. Your raw prompt is never
-    rendered back into the page — the transcript shows the redacted version returned
-    by the scan.</p>
+    <p>Your text is sent to this service only to be scanned and redacted. Models
+    receive the <em>redacted</em> text only. Your prompt is shown back to you in your
+    own browser so you can copy it, but it is never stored: a saved conversation
+    keeps only the redacted version.</p>
     <h3>Audit log</h3>
     <p>Each council run appends a hash-chained, HMAC-signed audit entry containing
     finding types, hashes and the redacted text. Raw sensitive values are not stored
@@ -237,7 +241,7 @@
     <p>This site sets <strong>no tracking cookies</strong> and runs no analytics.
     Nothing is written to your browser's local storage until you make a consent
     choice. “Essential only” stores just that choice. “Accept preferences” also
-    stores your theme and display name. The conversation is kept in memory only
+    stores your theme, display name and sidebar width. The conversation is kept in memory only
     unless you switch on “Remember conversation” in Settings, in which case only the
     redacted transcript is saved on this device. You can delete everything with
     “Clear local data” in Settings.</p>

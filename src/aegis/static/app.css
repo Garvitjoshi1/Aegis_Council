@@ -1,4 +1,4 @@
-/* Aegis Council — calm, matte chat interface (v0.8.0).
+/* Aegis Council — calm, matte chat interface.
    Solid neutral surfaces, hairline borders, generous space. No gradients,
    no glows, no heavy blur (blur only on elements that float over text:
    sticky header, menu, dialogs, consent). Dark default; light is the
@@ -10,6 +10,7 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", "Noto Sans Mono", monospace;
   --radius: 16px;
+  --sidebar-width: 252px;
   --ease: 180ms ease;
 }
 
@@ -102,7 +103,8 @@ a { color: var(--link); }
 
 /* ---------- sidebar ---------- */
 .sidebar {
-  width: 252px; flex: 0 0 252px;
+  position: relative;
+  width: var(--sidebar-width); flex: 0 0 var(--sidebar-width);
   background: var(--sidebar);
   border-right: 1px solid var(--border-soft);
   display: flex; flex-direction: column;
@@ -181,6 +183,19 @@ a { color: var(--link); }
 }
 .menu-item:hover { background: var(--hover); }
 
+.resize-handle {
+  position: absolute; top: 0; right: -5px; bottom: 0; width: 10px;
+  cursor: col-resize; z-index: 6; touch-action: none;
+}
+.resize-handle::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 4px;
+  width: 2px; background: transparent; transition: background var(--ease);
+}
+.resize-handle:hover::after, .resize-handle:focus-visible::after {
+  background: var(--faint);
+}
+body.resizing { cursor: col-resize; user-select: none; }
+
 .scrim {
   position: fixed; inset: 0; background: var(--scrim); z-index: 30;
 }
@@ -195,7 +210,6 @@ a { color: var(--link); }
   border-bottom: 1px solid var(--border-soft);
 }
 .topbar-title { flex: 1; margin: 0; font-size: 15px; font-weight: 500; }
-.topbar-sub { color: var(--faint); font-size: 13px; font-weight: 400; }
 .menu-btn { display: none; }
 
 /* ---------- empty state ---------- */
@@ -221,7 +235,7 @@ a { color: var(--link); }
   padding: 12px 18px;
   font-size: 15.5px; overflow-wrap: anywhere; white-space: pre-wrap;
 }
-.bubble.scanning { color: var(--muted); }
+.user-actions { display: flex; margin-top: 2px; }
 
 .msg-assistant { font-size: 15.5px; }
 .who {
@@ -247,16 +261,13 @@ a { color: var(--link); }
   padding: 16px 18px; margin-top: 4px;
   font-size: 14px; color: var(--muted);
 }
+.disclosure.alert .disclosure-btn { color: var(--warn); }
+.disclosure.alert .disclosure-btn:hover { color: var(--warn); }
 .disclosure-panel h4 { margin: 16px 0 6px; font-size: 13.5px; color: var(--text); }
 .disclosure-panel h4:first-child { margin-top: 0; }
-.disclosure-panel p { margin: 0 0 8px; }
-.verdict-line { color: var(--text); }
-.verdict-line .decision { font-weight: 600; text-transform: capitalize; }
-.reasons, .claims { margin: 6px 0 0; padding-left: 18px; }
-.reasons li, .claims li { margin: 3px 0; }
-.claims .none { color: var(--faint); list-style: none; margin-left: -18px; }
+.disclosure-panel p { margin: 8px 0 0; }
 
-.findings { list-style: none; margin: 10px 0 0; padding: 0; }
+.findings { list-style: none; margin: 0; padding: 0; }
 .finding {
   display: flex; align-items: baseline; gap: 8px;
   padding: 4px 0; font-size: 13.5px;
@@ -269,11 +280,6 @@ a { color: var(--link); }
 .finding .sev-word { color: var(--faint); font-size: 12.5px; }
 .no-findings { margin: 8px 0 0; font-size: 13.5px; color: var(--faint); }
 
-.member { padding: 10px 0; border-top: 1px solid var(--border-soft); }
-.member:first-of-type { border-top: 0; }
-.member h4 { margin: 0 0 4px; font-size: 13.5px; }
-.member h4 .provider { color: var(--faint); font-weight: 400; }
-.member p { margin: 0; }
 
 /* final answer: plain reading text, no card */
 .final-answer { overflow-wrap: anywhere; }
@@ -459,12 +465,14 @@ a { color: var(--link); }
 @media (max-width: 860px) {
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 45;
+    width: min(84vw, 320px); flex-basis: auto;
     transform: translateX(-100%);
     transition: transform var(--ease);
     box-shadow: var(--shadow);
   }
   .sidebar.open { transform: none; }
   .side-close, .menu-btn { display: inline-flex; }
+  .resize-handle { display: none; }
   .thread { padding: 18px 16px 28px; }
   .composer-zone { padding: 8px 12px 12px; }
   .bubble { max-width: 94%; }

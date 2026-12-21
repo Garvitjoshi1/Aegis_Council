@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.9.0 — 2026-12-21
+
+Direct input → output simplification (detector logic unchanged, API
+shapes backward-compatible, calm matte theme kept):
+
+- Your prompt now shows as you entered it, with a **Copy** button on the
+  bubble, plus a small "N values hidden from the model" note when
+  findings exist. It is rendered with textContent only, sent nowhere
+  except the API call, and never persisted — a remembered conversation
+  still stores the redacted transcript only, and restored bubbles show
+  the redacted version. The safe text keeps its own Copy button.
+- No version number next to the Aegis Council name in the UI (the health
+  API still reports it).
+- Resizable sidebar: drag handle on the edge (200–420px, shown as px and
+  % of screen to assistive tech), arrow-key resize, double-click resets
+  to 252px; width persists only with consent. Mobile drawer unaffected.
+- The deliberation dump is gone: no verdict/agreement line, no agent
+  notes, no consensus/disputed claim lists, no repeated redacted text.
+  The reply is the answer directly. Only critical/high findings or a
+  flag/block decision add one short plain line ("2 critical items
+  hidden: split secret fragment, openai api key."), expandable to the
+  quiet type + severity list. Clean runs show no review row. Verified
+  badge and Copy stay in the footer; Hide-secrets mode returns the safe
+  text with the same critical-only line.
+- Plain words: "Scan & redact only" → **Hide secrets**, "Convene" →
+  **Send** in both modes; placeholder, tooltips and privacy text updated.
+  API endpoint names unchanged.
+- Tests: 72 passing; UI assertions updated for plain labels, no
+  deliberation text, resize handle, and version-free branding.
+
 ## 0.8.0 — 2026-12-21
 
 Calm flagship refactor: matte UI and natural chat answers (detector logic
