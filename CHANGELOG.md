@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.7.0 — 2026-12-21
+
+Web UI redesigned to a Gemini-inspired "Liquid Glass" aesthetic (detector/API
+logic and all v0.6.0 functionality/layout preserved: chat, sidebar, composer
+with Convene/Scan actions, redacted-only transcript, settings/consent/terms,
+guest session):
+
+- Palette & glass system: deep obsidian base (`#0B0D12`) with diffused
+  indigo/sapphire/muted-violet radial ambient glows behind the chat; liquid
+  glass on sidebar, composer dock, user bubble and council cards —
+  rgba(255,255,255,0.03–0.07) fills, `backdrop-filter: blur(24px)
+  saturate(160%)` (with `@supports` fallback to opaque frosted fills),
+  1px gradient specular borders (135deg, white 0.18 → 0.03) and
+  `inset 0 1px 0 rgba(255,255,255,0.12)` top highlights. Accents shifted
+  from amber/orange to electric blue `#60A5FA`, iris violet `#A78BFA` and
+  champagne gold `#FBBF24` for primary actions/active states. Dark is the
+  flagship default; the light theme is the same glass system frosted white
+  over a pale aurora (toggle + Settings dark/light/system preserved).
+- Typography: Inter / Plus Jakarta Sans named first with a humanist system
+  stack behind them (-0.015em heading tracking), JetBrains Mono named first
+  for redacted tokens/badges with mono system stack behind — still zero
+  webfont downloads, Devanagari fallback kept. All-caps tracked labels
+  replaced with sentence-case micro-labels (11px, 500 weight); section
+  headers are collapsible glass accordions with chevron transitions instead
+  of divider lines.
+- Components: floating pill composer (28px radius, elevated soft shadow,
+  animated iridescent rim on focus); "Convene the council" is a luminous
+  blue→violet gradient button with ink text, "Scan & redact only" a frosted
+  glass pill; hints are low-contrast micro-text plus button tooltips.
+  Redacted tokens are frosted glass pills with a lock icon and
+  severity-tinted fills (rose critical, orange high, amber medium, sky
+  low); hover/focus tooltip names the hidden type and severity, never the
+  value; pills are keyboard-focusable. Council synthesis/final answer sit
+  on a frosted reading canvas (max-width 780px, 28–32px padding, 1.65
+  line-height); council answers and consensus are glass accordions with
+  member avatar initials (Analyst/Skeptic/Synthesizer). Sidebar is a
+  translucent rail with rounded-xl hover pills, a New chat pill, and a
+  compact glass status pill with pulsing emerald dot ("Operational ·
+  Analyst · Skeptic · Synthesizer"); Settings/Terms/Privacy/GitHub/MIT
+  links now appear in the sidebar only (footer duplication removed).
+- Motion: 200ms `cubic-bezier(0.2, 0.8, 0.2, 1)` transitions on
+  hover/focus/accordions, aurora shimmer sweep while the council
+  deliberates; everything disabled under `prefers-reduced-motion`.
+- Accessibility: WCAG contrast computed on composited glass-over-glow
+  colours (worst-case backdrop) — dark body 11.26:1, muted 6.95:1,
+  11px micro-labels 5.88:1 (opacity raised from the spec's 0.5 to pass),
+  links 4.79:1, severity chips/pills 5.73–6.85:1, primary button ink on
+  gradient stops 7.64/7.14:1; light body 14.49:1, micro-labels 5.62:1,
+  chips 5.21–6.20:1. Every text pair clears the 4.5:1 AA bar in both
+  themes. 16px minimum body text, >=44px targets, visible focus, skip
+  link, aria-live announcements, responsive 360–1440px.
+- Security posture unchanged: strict same-origin CSP, no inline
+  script/style, zero innerHTML (textContent/createTextNode only), security
+  headers on every response, consent-gated storage of redacted text only.
+
 ## 0.6.0 — 2026-12-21
 
 Web UI redesigned as a clean GPT-style chat interface (detector/API logic

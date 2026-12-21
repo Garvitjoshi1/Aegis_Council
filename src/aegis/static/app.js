@@ -75,7 +75,7 @@ function shieldMark() {
 /* ---------- preferences + consent (conditional storage) ---------- */
 const prefs = {
   consent: null,        // null | "accept" | "essential"
-  theme: "system",      // system | light | dark
+  theme: "dark",        // dark (Liquid Glass flagship) | light | system
   displayName: "",
   remember: false,
 };
@@ -115,7 +115,7 @@ function clearLocalData() {
     localStorage.removeItem(CHAT_KEY);
   } catch (e) { /* ignore */ }
   prefs.consent = null;
-  prefs.theme = "system";
+  prefs.theme = "dark";
   prefs.displayName = "";
   prefs.remember = false;
   applyTheme();
@@ -251,7 +251,8 @@ async function loadStatus() {
     const d = await r.json();
     $("status-dot").classList.add("ok");
     $("service-status").textContent =
-      "Operational · " + (d.council_members || []).join(", ");
+      "Operational" + ((d.council_members || []).length
+        ? " · " + d.council_members.join(" · ") : "");
     $("topbar-version").textContent = "v" + d.version;
   } catch (e) {
     $("service-status").textContent = "Service unreachable";
@@ -343,17 +344,61 @@ function scrollToBottom() {
 }
 
 /* ---------- rendering (textContent only) ---------- */
-function highlighted(text) {
+function lockMark() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "5"); body.setAttribute("y", "10.5");
+  body.setAttribute("width", "14"); body.setAttribute("height", "9.5");
+  body.setAttribute("rx", "2.5");
+  body.setAttribute("fill", "none");
+  body.setAttribute("stroke", "currentColor");
+  body.setAttribute("stroke-width", "2.2");
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M8.5 10.5 V8 a3.5 3.5 0 0 1 7 0 v2.5");
+  shackle.setAttribute("fill", "none");
+  shackle.setAttribute("stroke", "currentColor");
+  shackle.setAttribute("stroke-width", "2.2");
+  svg.append(body, shackle);
+  return svg;
+}
+
+/* Redacted tokens render as frosted glass pills. The tooltip names only
+   what kind of value was hidden and its severity — never the value. */
+function tokenPill(token, finding) {
+  const type = finding ? finding.type
+    : (token.match(/^\[REDACTED:([A-Z0-9_]+):/) || [])[1] || "sensitive data";
+  const severity = finding ? finding.severity : "medium";
+  const label = "Hidden: " + String(type).replace(/_/g, " ").toLowerCase() +
+    " · " + severity + " severity";
+  const pill = el("span", "token-pill pill-" + severity);
+  pill.tabIndex = 0;
+  pill.setAttribute("role", "img");
+  pill.setAttribute("aria-label", label);
+  pill.setAttribute("data-tip", label);
+  pill.title = label;
+  pill.appendChild(lockMark());
+  pill.appendChild(document.createTextNode(token));
+  return pill;
+}
+
+function highlighted(text, findings) {
+  const byToken = new Map();
+  for (const f of findings || []) {
+    if (f.placeholder) byToken.set(f.placeholder, f);
+  }
   const frag = document.createDocumentFragment();
-  const parts = String(text).split(/(\[REDACTED:[A-Z_]+:[0-9a-f]{8}\])/g);
+  const parts = String(text).split(/(\[REDACTED:[A-Z0-9_]+:[0-9a-f]{8}\])/g);
   for (const part of parts) {
-    if (/^\[REDACTED:/.test(part)) frag.appendChild(el("mark", "", part));
+    if (/^\[REDACTED:/.test(part)) frag.appendChild(tokenPill(part, byToken.get(part)));
     else if (part) frag.appendChild(document.createTextNode(part));
   }
   return frag;
 }
 
-function userMessage(redactedText, findingCount) {
+function userMessage(redactedText, findingCount, findings) {
   const wrap = el("div", "msg msg-user");
   wrap.appendChild(el("p", "msg-meta",
     findingCount > 0
@@ -361,7 +406,7 @@ function userMessage(redactedText, findingCount) {
         (findingCount === 1 ? " value hidden" : " values hidden")
       : "Your prompt — nothing sensitive found"));
   const bubble = el("div", "bubble");
-  bubble.appendChild(highlighted(redactedText));
+  bubble.appendChild(highlighted(redactedText, findings));
   wrap.appendChild(bubble);
   return wrap;
 }
@@ -396,10 +441,43 @@ function findingsList(findings) {
   return ul;
 }
 
-function fold(title, build) {
+function chevron() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "chev");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "M6 9.5 L12 15.5 L18 9.5");
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "2");
+  p.setAttribute("stroke-linecap", "round");
+  p.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(p);
+  return svg;
+}
+
+function memberAvatar(member, index) {
+  const initials = String(member || "?").slice(0, 2);
+  const a = el("span", "avatar avatar-" + (index % 3), initials);
+  a.setAttribute("aria-hidden", "true");
+  return a;
+}
+
+/* Collapsible glass accordion. `lead` is an optional node (avatar stack)
+   shown before the title; body content is built into a padded container. */
+function fold(title, build, options) {
+  const opts = options || {};
   const d = el("details", "fold");
-  d.appendChild(el("summary", "", title));
-  build(d);
+  if (opts.open) d.open = true;
+  const summary = el("summary");
+  if (opts.lead) summary.appendChild(opts.lead);
+  summary.appendChild(el("span", "fold-title", title));
+  summary.appendChild(chevron());
+  d.appendChild(summary);
+  const body = el("div", "fold-body");
+  build(body);
+  d.appendChild(body);
   return d;
 }
 
@@ -407,10 +485,12 @@ function assistantMessage(turn) {
   const data = turn.result;
   const isCouncil = turn.action === "council";
   const wrap = el("div", "msg msg-assistant");
+  const canvas = el("div", "canvas");
+  wrap.appendChild(canvas);
   const who = el("p", "who");
   who.appendChild(shieldMark());
   who.appendChild(document.createTextNode("Aegis Council"));
-  wrap.appendChild(who);
+  canvas.appendChild(who);
 
   const verdict = el("p", "verdict");
   verdict.appendChild(el("span", "verdict-chip verdict-" + data.decision, data.decision));
@@ -421,46 +501,55 @@ function assistantMessage(turn) {
       Math.round(data.consensus.agreement_score * 100) + "%";
   }
   verdict.appendChild(el("span", "verdict-facts", facts));
-  wrap.appendChild(verdict);
+  canvas.appendChild(verdict);
 
   if (data.reasons && data.reasons.length) {
     const ul = el("ul", "reasons");
     for (const r of data.reasons) ul.appendChild(el("li", "", r));
-    wrap.appendChild(ul);
+    canvas.appendChild(ul);
   }
 
-  wrap.appendChild(findingsList(data.findings));
+  canvas.appendChild(findingsList(data.findings));
 
   const redacted = isCouncil ? data.redacted_prompt : data.redacted_text;
-  const head = el("div", "block-head");
-  head.appendChild(el("h3", "", "Redacted text — all a model ever sees"));
-  head.appendChild(copyButton(() => redacted));
-  wrap.appendChild(head);
-  const pre = el("pre", "mono-block");
-  pre.appendChild(highlighted(redacted));
-  wrap.appendChild(pre);
+  canvas.appendChild(fold("Redacted text — all a model ever sees", (body) => {
+    const head = el("div", "block-head");
+    head.appendChild(el("span", "micro", "Safe to paste into any model"));
+    head.appendChild(copyButton(() => redacted));
+    body.appendChild(head);
+    const pre = el("pre", "mono-block");
+    pre.appendChild(highlighted(redacted, data.findings));
+    body.appendChild(pre);
+  }, { open: true }));
 
   if (isCouncil) {
-    wrap.appendChild(fold("Council answers (on redacted text only)", (d) => {
-      for (const a of data.answers || []) {
+    const stack = el("span", "avatar-stack");
+    (data.answers || []).forEach((a, i) => stack.appendChild(memberAvatar(a.member, i)));
+    canvas.appendChild(fold("Council answers (on redacted text only)", (body) => {
+      (data.answers || []).forEach((a, i) => {
         const card = el("article", "member");
-        card.appendChild(el("h4", "", a.member));
-        card.appendChild(el("p", "provider", a.provider));
+        const head = el("div", "member-head");
+        head.appendChild(memberAvatar(a.member, i));
+        const names = el("div");
+        names.appendChild(el("h4", "", a.member));
+        names.appendChild(el("p", "provider", a.provider));
+        head.appendChild(names);
+        card.appendChild(head);
         card.appendChild(el("p", "",
           a.error ? "Unavailable: " + a.error : a.answer));
-        d.appendChild(card);
-      }
-    }));
-    wrap.appendChild(fold("Consensus and disputed claims", (d) => {
+        body.appendChild(card);
+      });
+    }, { lead: stack }));
+    canvas.appendChild(fold("Consensus and disputed claims", (body) => {
       const mk = (title, claims) => {
-        d.appendChild(el("h4", "", title));
+        body.appendChild(el("h4", "", title));
         const ul = el("ul", "claims");
         if (!claims || claims.length === 0) {
           ul.appendChild(el("li", "none", "None."));
         } else {
           for (const c of claims) ul.appendChild(el("li", "", c));
         }
-        d.appendChild(ul);
+        body.appendChild(ul);
       };
       mk("Consensus claims", data.consensus && data.consensus.consensus_claims);
       mk("Disputed claims", data.consensus && data.consensus.disputed_claims);
@@ -469,11 +558,11 @@ function assistantMessage(turn) {
     const fHead = el("div", "block-head");
     fHead.appendChild(el("h3", "", "Final answer"));
     fHead.appendChild(copyButton(() => data.final_answer || ""));
-    wrap.appendChild(fHead);
-    wrap.appendChild(el("pre", "mono-block final-block",
+    canvas.appendChild(fHead);
+    canvas.appendChild(el("div", "final-canvas",
       data.final_answer || "(withheld by governance)"));
     if (data.audit_entry_hash) {
-      wrap.appendChild(el("p", "hash-line",
+      canvas.appendChild(el("p", "hash-line",
         "Audit entry " + data.audit_entry_hash +
         " · verdict signature " + data.verdict_signature));
     }
@@ -484,7 +573,8 @@ function assistantMessage(turn) {
 function renderTurn(turn) {
   $("empty-state").hidden = true;
   const messages = $("messages");
-  messages.appendChild(userMessage(turn.user, turn.result.finding_count));
+  messages.appendChild(userMessage(turn.user, turn.result.finding_count,
+    turn.result.findings));
   messages.appendChild(assistantMessage(turn));
 }
 
@@ -515,15 +605,21 @@ async function submit(action) {
   messages.appendChild(pendingUser);
 
   const pendingAssistant = el("div", "msg msg-assistant");
+  const pendingCanvas = el("div", "canvas deliberating");
   const who = el("p", "who");
   who.appendChild(shieldMark());
   who.appendChild(document.createTextNode("Aegis Council"));
-  pendingAssistant.appendChild(who);
+  pendingCanvas.appendChild(who);
   const typing = el("div", "typing");
   typing.setAttribute("aria-label",
-    action === "council" ? "Council is working" : "Scanning");
-  typing.append(el("span"), el("span"), el("span"));
-  pendingAssistant.appendChild(typing);
+    action === "council" ? "Council is deliberating" : "Scanning");
+  const dots = el("span", "dots");
+  dots.append(el("span"), el("span"), el("span"));
+  typing.appendChild(dots);
+  typing.appendChild(el("span", "",
+    action === "council" ? "Council deliberating…" : "Scanning…"));
+  pendingCanvas.appendChild(typing);
+  pendingAssistant.appendChild(pendingCanvas);
   messages.appendChild(pendingAssistant);
   scrollToBottom();
   announce(action === "council" ? "Convening the council…" : "Scanning and redacting…");
@@ -549,7 +645,7 @@ async function submit(action) {
     };
     transcript.push(turn);
     persistChat();
-    pendingUser.replaceWith(userMessage(turn.user, data.finding_count));
+    pendingUser.replaceWith(userMessage(turn.user, data.finding_count, data.findings));
     pendingAssistant.replaceWith(assistantMessage(turn));
     announce("Verdict: " + data.decision + ". " + data.finding_count +
       (data.finding_count === 1 ? " finding." : " findings."));
@@ -569,7 +665,8 @@ async function submit(action) {
       submit(action);
     });
     box.appendChild(retry);
-    pendingAssistant.replaceChildren(who, box);
+    pendingCanvas.classList.remove("deliberating");
+    pendingCanvas.replaceChildren(who, box);
     announce("Error: " + e.message);
   } finally {
     busy = false;

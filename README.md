@@ -16,15 +16,28 @@ self-host it, build on it.
 
 ## Web UI
 
-The web UI is a clean chat interface: a slim sidebar (New chat, sample leaks,
-service status, guest session, Settings/Terms/Privacy) beside a conversation
-column with the composer pinned at the bottom. Paste a prompt and choose
-**Convene the council** (full run) or **Scan & redact only**. Your message is
-never rendered raw — a neutral "Scanning…" placeholder is replaced by the
-redacted text returned by the API, and the reply shows the governance verdict,
-findings with severity chips, the redacted text, and (for council runs) member
-answers, consensus/disputed claims and the final answer in collapsible
-sections. Light and dark themes are built in.
+The web UI is a Gemini-inspired "Liquid Glass" chat interface: a deep
+obsidian base (`#0B0D12`) with diffused indigo/sapphire/violet ambient
+glows, and translucent glass surfaces throughout — sidebar rail, floating
+pill composer, user bubble, council reading canvas — using
+`backdrop-filter: blur(24px) saturate(160%)`, 1px gradient specular edges
+and an inner top highlight. Accents are electric blue (`#60A5FA`), iris
+violet (`#A78BFA`) and champagne gold (`#FBBF24`), used selectively for
+primary actions and active states. Dark is the flagship default; a frosted
+light variant of the same glass system is available in Settings (dark /
+light / system). Motion is 200ms `cubic-bezier(0.2, 0.8, 0.2, 1)` with an
+aurora shimmer while the council deliberates, all disabled under
+`prefers-reduced-motion`.
+
+Paste a prompt and choose **Convene the council** (full run) or **Scan &
+redact only**. Your message is never rendered raw — a neutral "Scanning…"
+placeholder is replaced by the redacted text returned by the API, with each
+redacted token shown as a severity-tinted frosted pill (lock icon; hover or
+focus names what kind of value was hidden, never the value). The reply
+shows the governance verdict, findings with severity chips, and collapsible
+glass accordions for the redacted text, council answers (with member
+avatars) and consensus/disputed claims, plus the final answer on a spacious
+reading canvas.
 
 There is deliberately **no account or login**: the demo is free for everyone,
 and not storing credentials is the safest option for a security tool. A guest
@@ -32,15 +45,17 @@ session with an optional local display name covers personalisation;
 self-hosting operators can protect the API with `AEGIS_API_KEY`.
 
 Settings include a consent choice (the site sets no tracking cookies and
-writes nothing to local storage until you choose; "Essential only" stores just
-that choice), theme and display-name preferences, and an off-by-default
+writes nothing to local storage until you choose; "Essential only" stores
+just that choice), theme and display-name preferences, and an off-by-default
 "Remember conversation on this device" toggle that, when enabled, saves only
 the *redacted* transcript in your browser — raw prompts are never stored.
-Terms & Conditions and a Privacy notice are linked from the sidebar, footer
-and consent banner. The UI uses system font stacks only (no webfont
-downloads), meets WCAG AA contrast on every text/background pair in both
-themes, and is served under a strict same-origin Content-Security-Policy with
-no inline script or style.
+Terms & Conditions and a Privacy notice are linked from the sidebar and
+consent banner. The UI names Inter/JetBrains Mono first (used if installed
+locally) with humanist/mono system stacks behind them — no webfont
+downloads, Devanagari fallback included. Contrast is computed on composited
+glass-over-glow colours and meets WCAG AA on every text pair in both
+themes; the page is served under a strict same-origin
+Content-Security-Policy with no inline script or style.
 
 ## How it works
 
